@@ -3,8 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="刘子钦 · 郑州财经学院智能工程学院 · 智能制造工程专业大一学生个人主页" />
+  <meta name="description" content="刘子钦 · 郑州财经学院智能工程学院智能制造工程专业大一学生个人主页：学习方向、项目练习、学习日志与联系方式。" />
   <title>刘子钦 · 智能制造工程 · 郑州财经学院</title>
+  <meta name="theme-color" content="#f1f5f9" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='16'%20fill='%236366f1'/%3E%3Ctext%20x='32'%20y='45'%20font-size='36'%20text-anchor='middle'%20fill='%23ffffff'%20font-family='sans-serif'%3E%E5%88%98%3C/text%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="刘子钦 · 个人主页" />
+  <meta property="og:title" content="刘子钦 · 智能制造工程 · 郑州财经学院" />
+  <meta property="og:description" content="郑州财经学院智能工程学院智能制造工程专业大一学生。正在从零开始搭建自己的工程知识体系。" />
+  <meta property="og:url" content="https://yanzhaijian.github.io/gerenwangye/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="刘子钦 · 智能制造工程 · 郑州财经学院" />
+  <meta name="twitter:description" content="郑州财经学院智能工程学院智能制造工程专业大一学生个人主页。" />
   <style>
     /* ---------- Soft UI Tokens ---------- */
     :root {
@@ -385,6 +396,21 @@
     .hover-dropdown-wrapper.touch-open .nav-card-item:nth-child(4) {
       animation: softFadeIn 0.4s ease 0.26s both;
     }
+    .hover-dropdown-wrapper:hover .nav-card-item:nth-child(5),
+    .hover-dropdown-wrapper:focus-within .nav-card-item:nth-child(5),
+    .hover-dropdown-wrapper.touch-open .nav-card-item:nth-child(5) {
+      animation: softFadeIn 0.4s ease 0.33s both;
+    }
+    .hover-dropdown-wrapper:hover .nav-card-item:nth-child(6),
+    .hover-dropdown-wrapper:focus-within .nav-card-item:nth-child(6),
+    .hover-dropdown-wrapper.touch-open .nav-card-item:nth-child(6) {
+      animation: softFadeIn 0.4s ease 0.40s both;
+    }
+    .hover-dropdown-wrapper:hover .nav-card-item:nth-child(7),
+    .hover-dropdown-wrapper:focus-within .nav-card-item:nth-child(7),
+    .hover-dropdown-wrapper.touch-open .nav-card-item:nth-child(7) {
+      animation: softFadeIn 0.4s ease 0.47s both;
+    }
 
     @keyframes softFadeIn {
       from { opacity: 0; transform: translateY(-6px); }
@@ -416,6 +442,7 @@
       border: 1px solid rgba(148, 163, 184, 0.10);
       min-width: 320px;
     }
+    .contact-dropdown-inner .contact-card-item:last-child { grid-column: 1 / -1; }
     .contact-card-item {
       display: flex;
       align-items: flex-start;
@@ -711,6 +738,596 @@
     }
     .footer a:hover { opacity: 0.7; }
 
+    /* ---------- Projects ---------- */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--spacing-24);
+    }
+    .project-card { display: flex; flex-direction: column; }
+    .project-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--spacing-16);
+      margin-bottom: var(--spacing-16);
+    }
+    .project-title {
+      font-size: var(--text-subheading);
+      font-weight: 600;
+      line-height: var(--leading-subheading);
+    }
+    .project-when {
+      font-size: var(--text-label);
+      color: var(--text-muted);
+      letter-spacing: var(--tracking-label);
+      margin-top: 2px;
+    }
+    .project-desc {
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-8);
+      margin-top: var(--spacing-16);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge.live { background: rgba(16, 185, 129, 0.10); color: var(--color-mint); }
+    .badge.wip { background: rgba(245, 158, 11, 0.10); color: var(--color-amber); }
+    .badge.plan { background: rgba(100, 116, 139, 0.10); color: var(--text-muted); }
+
+    /* ---------- Timeline ---------- */
+    .timeline {
+      position: relative;
+      padding-left: 34px;
+      max-width: 760px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, rgba(99, 102, 241, 0.38), rgba(236, 72, 153, 0.18), transparent);
+    }
+    .tl-item { position: relative; padding-bottom: var(--spacing-32); }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-marker {
+      position: absolute;
+      left: -34px;
+      top: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--surface-cloud-white);
+      border: 2px solid rgba(99, 102, 241, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--color-indigo);
+    }
+    .tl-when {
+      font-size: var(--text-label);
+      font-weight: 600;
+      letter-spacing: var(--tracking-label);
+      text-transform: uppercase;
+      color: var(--color-indigo);
+      margin-bottom: 4px;
+    }
+    .tl-title {
+      font-size: var(--text-body-lg);
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+    .tl-desc {
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+      color: var(--text-muted);
+    }
+    .tl-desc b { color: var(--text-main); font-weight: 600; }
+
+    /* ---------- Skills ---------- */
+    .skills-card { margin-top: var(--spacing-24); }
+    .skills-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--spacing-16);
+      flex-wrap: wrap;
+      margin-bottom: var(--spacing-24);
+    }
+    .skills-head h3 { font-size: var(--text-subheading); font-weight: 600; line-height: var(--leading-subheading); }
+    .skills-note { font-size: var(--text-label); color: var(--text-muted); }
+    .skill + .skill { margin-top: var(--spacing-16); }
+    .skill-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--spacing-16);
+      font-size: var(--text-body);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .skill-head .pct {
+      font-size: var(--text-label);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .skill-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+    .skill-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-indigo), #8b8cf7);
+    }
+    .skill-fill.mint { background: linear-gradient(90deg, var(--color-mint), #34d399); }
+    .skill-fill.amber { background: linear-gradient(90deg, var(--color-amber), #fbbf24); }
+    .skill-fill.blossom { background: linear-gradient(90deg, var(--color-blossom), #f472b6); }
+
+    /* ---------- Notes ---------- */
+    .notes-list { display: grid; gap: var(--spacing-24); }
+    .note-item {
+      border-left: 3px solid rgba(99, 102, 241, 0.22);
+      padding-left: var(--spacing-24);
+    }
+    .note-when {
+      font-size: var(--text-label);
+      font-weight: 600;
+      letter-spacing: var(--tracking-label);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .note-body {
+      font-size: var(--text-body-lg);
+      line-height: var(--leading-body-lg);
+      color: var(--text-main);
+    }
+    .note-body .dim { color: var(--text-muted); }
+
+    /* ---------- Contact (plain text) ---------- */
+    .contact-plain {
+      display: flex;
+      gap: var(--spacing-24);
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: var(--spacing-16);
+    }
+    .cp-item { min-width: 180px; }
+    .cp-label {
+      font-size: var(--text-label);
+      font-weight: 500;
+      letter-spacing: var(--tracking-label);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .cp-value {
+      font-size: var(--text-body-lg);
+      font-weight: 600;
+      color: var(--text-main);
+      user-select: all;
+      word-break: break-all;
+    }
+    .contact-hint {
+      font-size: var(--text-label);
+      color: var(--text-muted);
+      margin-top: var(--spacing-24);
+      margin-bottom: 0;
+    }
+
+    /* ---------- Game ---------- */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .game-card { max-width: 560px; margin: 0 auto; }
+    .game-top { text-align: center; margin-bottom: var(--spacing-24); }
+    .name-field { display: block; }
+    .name-field input {
+      width: 260px;
+      max-width: 100%;
+      font: inherit;
+      font-size: 16px;
+      text-align: center;
+      padding: 12px 16px;
+      border-radius: var(--radius-inputs);
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      background: rgba(241, 245, 249, 0.7);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+    .name-field input::placeholder { color: rgba(100, 116, 139, 0.75); }
+    .name-field input:focus {
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      background: #fff;
+    }
+    .name-field input.need-name {
+      border-color: var(--color-blossom);
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.15);
+      animation: nudge 0.36s ease;
+    }
+    @keyframes nudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .game-clock {
+      margin-top: var(--spacing-16);
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .clock-time {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+    .clock-time[hidden] { display: none; }
+    .giveup {
+      font: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--color-blossom);
+      background: rgba(236, 72, 153, 0.08);
+      border: 1px dashed rgba(236, 72, 153, 0.45);
+      border-radius: var(--radius-buttons);
+      padding: 8px 20px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+    .giveup:hover { background: rgba(236, 72, 153, 0.14); transform: translateY(-2px); }
+    .giveup:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.25); }
+    .giveup[hidden] { display: none; }
+    .game-hint {
+      font-size: var(--text-label);
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .board-wrap { position: relative; max-width: 360px; margin: 0 auto; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      aspect-ratio: 1 / 1;
+      padding: 8px;
+      border-radius: var(--radius-cards);
+      background: rgba(241, 245, 249, 0.9);
+      box-shadow: inset 0 2px 10px rgba(148, 163, 184, 0.25);
+      touch-action: manipulation;
+    }
+    .tile {
+      font: inherit;
+      font-size: clamp(22px, 7vw, 32px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ffffff, #eef2f7);
+      color: var(--text-main);
+      box-shadow: 0 4px 10px rgba(148, 163, 184, 0.28);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tile:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(99, 102, 241, 0.2); }
+    .tile:active { transform: scale(0.96); }
+    .tile:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3); }
+    .tile.blank {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.28);
+      cursor: default;
+      pointer-events: none;
+    }
+    .board.locked .tile { pointer-events: none; }
+    .board.shuffling .tile { animation: tileShuffle 0.45s ease-in-out; }
+    .board.shuffling .tile:nth-child(2) { animation-delay: 0.03s; }
+    .board.shuffling .tile:nth-child(3) { animation-delay: 0.06s; }
+    .board.shuffling .tile:nth-child(4) { animation-delay: 0.09s; }
+    .board.shuffling .tile:nth-child(5) { animation-delay: 0.12s; }
+    .board.shuffling .tile:nth-child(6) { animation-delay: 0.15s; }
+    .board.shuffling .tile:nth-child(7) { animation-delay: 0.18s; }
+    .board.shuffling .tile:nth-child(8) { animation-delay: 0.21s; }
+    .board.shuffling .tile:nth-child(9) { animation-delay: 0.24s; }
+    @keyframes tileShuffle {
+      0% { transform: scale(1) rotate(0deg); }
+      45% { transform: scale(0.84) rotate(7deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .board-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-cards);
+      background: #f1f5f9;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.25), 0 2px 10px rgba(148, 163, 184, 0.18);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+    .board-cover[hidden] { display: none; }
+
+    .win-overlay, .coward-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-cards);
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .win-overlay[hidden], .coward-overlay[hidden] { display: none; }
+    .coward-overlay span {
+      font-family: "KaiTi", "Kaiti SC", "STKaiti", "楷体", serif;
+      font-size: clamp(120px, 40vw, 220px);
+      line-height: 1;
+      color: var(--color-blossom);
+      text-shadow: 0 14px 34px rgba(236, 72, 153, 0.35);
+      transform: rotate(-6deg);
+    }
+    .win-card { text-align: center; padding: var(--spacing-24); }
+    .win-name { font-size: var(--text-subheading); font-weight: 600; color: var(--text-main); }
+    .win-time {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-indigo);
+      margin: 6px 0 10px;
+    }
+    .win-award {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-amber);
+      background: rgba(245, 158, 11, 0.12);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: inline-block;
+      margin-bottom: var(--spacing-16);
+    }
+
+    .game-actions {
+      display: flex;
+      justify-content: center;
+      gap: var(--spacing-16);
+      flex-wrap: wrap;
+      margin-top: var(--spacing-24);
+    }
+
+    .game-panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-24);
+      margin-top: var(--spacing-24);
+    }
+    .panel h3 { font-size: var(--text-subheading); font-weight: 600; line-height: var(--leading-subheading); }
+    .panel-sub { font-size: var(--text-label); color: var(--text-muted); margin-top: 4px; margin-bottom: var(--spacing-16); }
+    .rank-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
+    .rank-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.3);
+      font-size: var(--text-body);
+    }
+    .rank-list li:last-child { border-bottom: none; }
+    .rank-no {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.10);
+      color: var(--color-indigo);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rank-list li:first-child .rank-no { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+    .rank-name {
+      flex: 1;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rank-time { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 13px; }
+    .panel-empty { font-size: var(--text-label); color: var(--text-muted); }
+    .panel-empty[hidden] { display: none; }
+    .panel-warn { color: var(--color-amber); margin-top: var(--spacing-8); }
+
+    .pillar-stage { position: relative; height: 420px; }
+    .pillar {
+      position: absolute;
+      left: 50%;
+      top: 34px;
+      bottom: 6px;
+      width: 76px;
+      z-index: 2;
+      transform: translateX(-50%);
+      border-radius: 38px / 14px;
+      background: linear-gradient(90deg, #cbd5e1, #f8fafc 38%, #e2e8f0 72%, #cbd5e1);
+      box-shadow: 0 14px 30px rgba(148, 163, 184, 0.35), inset 0 0 0 1px rgba(148, 163, 184, 0.4);
+    }
+    .pillar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #cbd5e1, #f1f5f9, #cbd5e1);
+      box-shadow: 0 8px 16px rgba(148, 163, 184, 0.3);
+    }
+    .pillar-top {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-4deg);
+      font-family: "KaiTi", "Kaiti SC", "STKaiti", "楷体", serif;
+      font-size: 44px;
+      line-height: 1;
+      color: var(--color-blossom);
+      text-shadow: 0 8px 18px rgba(236, 72, 153, 0.3);
+    }
+    .pillar-names { position: absolute; inset: 0; }
+    .pillar-name {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(236, 72, 153, 0.22);
+      color: var(--color-blossom);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(148, 163, 184, 0.22);
+      will-change: transform;
+    }
+
+    .shame-title {
+      margin-top: var(--spacing-24);
+      font-size: var(--text-body-lg);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .shame-list {
+      list-style: none;
+      margin: var(--spacing-16) 0 0;
+      padding: 0;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .shame-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: var(--text-body);
+      background: rgba(241, 245, 249, 0.7);
+    }
+    .shame-row + .shame-row { margin-top: 6px; }
+    .shame-row.timeout { background: rgba(245, 158, 11, 0.22); color: #92400e; font-weight: 600; }
+    .shame-row.timeout .rank-no { background: rgba(245, 158, 11, 0.35); color: #92400e; }
+    .shame-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .shame-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(146, 64, 14, 0.14);
+      color: #92400e;
+      white-space: nowrap;
+    }
+    .shame-time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text-muted); }
+    .shame-row.timeout .shame-time { color: #92400e; }
+
+    .timeout-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-cards);
+      background: rgba(255, 251, 235, 0.97);
+    }
+    .timeout-overlay[hidden] { display: none; }
+    .timeout-card { text-align: center; padding: var(--spacing-24); }
+    .timeout-name { font-size: var(--text-subheading); font-weight: 600; color: var(--text-main); }
+    .timeout-big {
+      font-family: "KaiTi", "Kaiti SC", "STKaiti", "楷体", serif;
+      font-size: clamp(28px, 8vw, 42px);
+      font-weight: 700;
+      color: #b45309;
+      line-height: 1.2;
+      margin: 8px 0 10px;
+    }
+    .timeout-sub { font-size: 13px; font-weight: 600; color: #92400e; margin-bottom: var(--spacing-16); }
+
+    /* ---------- Back to top ---------- */
+    .to-top {
+      position: fixed;
+      right: var(--spacing-24);
+      bottom: var(--spacing-24);
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: var(--radius-icons);
+      background: var(--surface-cloud-white);
+      color: var(--color-indigo);
+      font-size: 18px;
+      line-height: 1;
+      box-shadow: var(--shadow-card-rest);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s, box-shadow 0.3s ease;
+      z-index: 30;
+    }
+    .to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+    .to-top:hover { box-shadow: var(--shadow-card-hover); }
+    .to-top:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3), var(--shadow-card-rest); }
+
     /* ---------- Responsive ---------- */
     @media (max-width: 768px) {
       :root {
@@ -747,8 +1364,19 @@
       .hover-dropdown-wrapper.touch-open .hover-dropdown {
         transform: translateX(0) translateY(0);
       }
-      .nav-dropdown-inner { min-width: 240px; }
+      .nav-dropdown-inner { min-width: 240px; max-height: 70vh; overflow-y: auto; }
       .contact-dropdown-inner { grid-template-columns: 1fr; padding: 12px; gap: 8px; min-width: 260px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .timeline { padding-left: 28px; }
+      .timeline::before { left: 9px; }
+      .tl-marker { left: -28px; width: 20px; height: 20px; font-size: 10px; }
+      .skills-head { margin-bottom: var(--spacing-16); }
+      .to-top { right: 16px; bottom: 16px; width: 44px; height: 44px; }
+      .game-panels { grid-template-columns: 1fr; }
+      .pillar-stage { height: 340px; }
+      .contact-plain { flex-direction: column; gap: var(--spacing-16); }
+      .clock-time { font-size: 28px; }
+      .win-time { font-size: 34px; }
     }
 
     @media (max-width: 480px) {
@@ -790,6 +1418,9 @@
       .soft-button:hover { transform: none; }
       .hero-avatar:hover { transform: none; }
       .reveal { opacity: 1; transform: none; }
+      .skill-fill, .to-top { transition: none; }
+      .name-field input.need-name { animation: none; }
+      .to-top { transform: none; }
       .hover-dropdown-wrapper:hover .hover-dropdown,
       .hover-dropdown-wrapper:focus-within .hover-dropdown,
       .hover-dropdown-wrapper.touch-open .hover-dropdown { transform: translateX(-50%) translateY(0); }
@@ -835,6 +1466,22 @@
                     </div>
                     <span class="nc-arrow">→</span>
                   </a>
+                  <a href="#projects" class="nav-card-item" role="menuitem" data-target="projects">
+                    <div class="nc-icon">🧩</div>
+                    <div class="nc-text">
+                      <div class="nc-title">项目与练习</div>
+                      <div class="nc-desc">在做的和想做的</div>
+                    </div>
+                    <span class="nc-arrow">→</span>
+                  </a>
+                  <a href="#timeline" class="nav-card-item" role="menuitem" data-target="timeline">
+                    <div class="nc-icon">🗓️</div>
+                    <div class="nc-text">
+                      <div class="nc-title">时间线</div>
+                      <div class="nc-desc">大一到大二的关键节点</div>
+                    </div>
+                    <span class="nc-arrow">→</span>
+                  </a>
                   <a href="#principles" class="nav-card-item" role="menuitem" data-target="principles">
                     <div class="nc-icon">📌</div>
                     <div class="nc-text">
@@ -851,6 +1498,14 @@
                     </div>
                     <span class="nc-arrow">→</span>
                   </a>
+                  <a href="#game" class="nav-card-item" role="menuitem" data-target="game">
+                    <div class="nc-icon">🎮</div>
+                    <div class="nc-text">
+                      <div class="nc-title">邀您来挑战</div>
+                      <div class="nc-desc">3×3 数字华容道</div>
+                    </div>
+                    <span class="nc-arrow">→</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -863,13 +1518,6 @@
               </button>
               <div class="hover-dropdown" role="menu" aria-label="联系方式">
                 <div class="contact-dropdown-inner">
-                  <a href="tel:18695817670" class="contact-card-item" role="menuitem">
-                    <div class="cc-icon">📞</div>
-                    <div>
-                      <div class="cc-label">电话</div>
-                      <div class="cc-value">18695817670</div>
-                    </div>
-                  </a>
                   <a href="#" class="contact-card-item" role="menuitem">
                     <div class="cc-icon">💬</div>
                     <div>
@@ -914,7 +1562,7 @@
           我是<strong>刘子钦</strong>，目前就读于<strong>郑州财经学院智能工程学院</strong>，专业是<strong>智能制造工程</strong>，大一。选择这个专业，是因为我对“机器怎么变得更聪明、生产怎么变得更高效”这件事一直很好奇。
         </p>
         <p>
-          大一这一年，我正在打基础——<strong class="highlight-underline">高等数学、大学物理、工程制图、程序设计</strong>，每一门课我都尽量当成认识世界的新工具来学，而不是当成考试任务。我知道智能制造是机械、电子、控制、软件交叉的领域，所以不急着给自己设限，先把底层能力练好。
+          大一上这半年我先疯玩了仨月，已经玩的我觉得啥都不好玩了，但在我阴差阳错了解到 DeepSeek Harness 后，我却出乎意料地迷上了 DeepSeek 很了解我甚至比我都了解我的感觉，渐渐地她就成为我的得力助手，她不仅是我的规划者更是我的监督者，她总能提出新的问题或建议的行为令我的思想也更加开阔，而我也在跟她的交谈中思维逻辑更加缜密，如今的我总想到一些不符合我计划条件的情况并提前加以补救。
         </p>
       </div>
 
@@ -961,41 +1609,167 @@
       </div>
       <div class="learning-grid">
         <div class="soft-card learning-card reveal">
-          <div class="icon-chip">📚</div>
-          <h3>数理基础</h3>
-          <p>高等数学、线性代数、大学物理。这些是后续所有专业课的地基，我花最多时间在这里。</p>
+          <div class="icon-chip">📐</div>
+          <h3>高等数学</h3>
+          <p>大一上最需要补的一门。极限、导数、积分，先弄懂概念再谈刷题，不然后面越学越像背公式。</p>
           <div class="course-list">
             <span class="course-tag">高等数学</span>
-            <span class="course-tag">线性代数</span>
-            <span class="course-tag">大学物理</span>
+            <span class="course-tag">极限</span>
+            <span class="course-tag">导数</span>
           </div>
         </div>
         <div class="soft-card learning-card reveal">
           <div class="icon-chip">🛠️</div>
-          <h3>工程基础</h3>
-          <p>工程制图与机械基础。学会看懂图纸、理解机械结构，是走进制造领域的第一步。</p>
+          <h3>机械制图</h3>
+          <p>三视图、剖视图、尺寸标注。能看懂图纸、能独立画出一套完整零件图，才算是走进制造的第一步。</p>
           <div class="course-list">
-            <span class="course-tag mint">工程制图</span>
-            <span class="course-tag mint">机械基础</span>
-          </div>
-        </div>
-        <div class="soft-card learning-card reveal">
-          <div class="icon-chip">💻</div>
-          <h3>编程与工具</h3>
-          <p>从 C 语言和 Python 入手，练习把问题拆成步骤、用代码表达逻辑，逐步接触数据处理。</p>
-          <div class="course-list">
-            <span class="course-tag amber">C 语言</span>
-            <span class="course-tag amber">Python</span>
+            <span class="course-tag mint">机械制图</span>
+            <span class="course-tag mint">三视图</span>
+            <span class="course-tag mint">剖视图</span>
           </div>
         </div>
         <div class="soft-card learning-card reveal">
           <div class="icon-chip">🤖</div>
-          <h3>专业认知</h3>
-          <p>通过讲座、公开课和实验室开放日，了解智能制造在真实工厂里长什么样，保持对行业的好奇。</p>
+          <h3>人工智能基础</h3>
+          <p>从人工智能的来龙去脉到最基础的方法与模型，先把概念弄清楚，再动手写代码，不做只会调包的人。</p>
           <div class="course-list">
-            <span class="course-tag blossom">智能制造导论</span>
-            <span class="course-tag blossom">行业讲座</span>
+            <span class="course-tag amber">人工智能基础</span>
+            <span class="course-tag amber">机器学习</span>
+            <span class="course-tag amber">Python</span>
           </div>
+        </div>
+      </div>
+
+      <!-- 当前水平（自评） -->
+      <div class="soft-card no-hover skills-card reveal">
+        <div class="skills-head">
+          <h3>当前水平（自评）</h3>
+          <span class="skills-note">每学期更新一次 · 只求真实，不求好看</span>
+        </div>
+        <div class="skill">
+          <div class="skill-head"><span>高等数学</span><span class="pct">60 / 100</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width: 60%"></div></div>
+        </div>
+        <div class="skill">
+          <div class="skill-head"><span>机械制图</span><span class="pct">60 / 100</span></div>
+          <div class="skill-bar"><div class="skill-fill mint" style="width: 60%"></div></div>
+        </div>
+        <div class="skill">
+          <div class="skill-head"><span>人工智能基础</span><span class="pct">60 / 100</span></div>
+          <div class="skill-bar"><div class="skill-fill amber" style="width: 60%"></div></div>
+        </div>
+        <div class="skill">
+          <div class="skill-head"><span>英语</span><span class="pct">40 / 100</span></div>
+          <div class="skill-bar"><div class="skill-fill blossom" style="width: 40%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PROJECTS ========== -->
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="tag">项目与练习</span>
+        <h2>正在做的东西</h2>
+        <p>大一还没有能拿得出手的项目，这里放的是真实进度：做过的写清楚，没做的标"计划中"，不凑数。</p>
+      </div>
+      <div class="projects-grid">
+        <div class="soft-card project-card reveal">
+          <div class="project-head">
+            <div>
+              <h3 class="project-title">个人主页</h3>
+              <div class="project-when">2026.12 · 个人项目</div>
+            </div>
+            <span class="badge live">已上线</span>
+          </div>
+          <p class="project-desc">
+            用单文件 HTML/CSS 和原生 JavaScript 写完整个网站：没有框架、没有构建步骤、零外部依赖，双击本地文件也能离线打开，最后发布到 GitHub Pages。
+          </p>
+          <div class="project-tags">
+            <span class="course-tag">HTML</span>
+            <span class="course-tag">CSS</span>
+            <span class="course-tag">JavaScript</span>
+            <span class="course-tag mint">GitHub Pages</span>
+          </div>
+        </div>
+
+        <div class="soft-card project-card reveal">
+          <div class="project-head">
+            <div>
+              <h3 class="project-title">学习笔记整理</h3>
+              <div class="project-when">2026.12 · 进行中</div>
+            </div>
+            <span class="badge wip">进行中</span>
+          </div>
+          <p class="project-desc">
+            把高数的概念和错题、英语听力的原文按主题整理起来，目标是"学完能查得到、错过的错不再犯"。目前是手写加 Word，下一步想用 Python 做一个按关键词检索的小工具。
+          </p>
+          <div class="project-tags">
+            <span class="course-tag">笔记方法</span>
+            <span class="course-tag">Word</span>
+            <span class="course-tag amber">Python（计划）</span>
+          </div>
+        </div>
+
+        <div class="soft-card project-card reveal">
+          <div class="project-head">
+            <div>
+              <h3 class="project-title">机械制图练习</h3>
+              <div class="project-when">2027 寒假 · 计划中</div>
+            </div>
+            <span class="badge plan">计划中</span>
+          </div>
+          <p class="project-desc">
+            从三视图、剖视图开始练，目标寒假结束前手绘和软件各画完一套完整零件图。现在还没有成型的作品，所以先记在这里，做出来再换成图纸截图。
+          </p>
+          <div class="project-tags">
+            <span class="course-tag mint">机械制图</span>
+            <span class="course-tag">AutoCAD（自学）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TIMELINE ========== -->
+  <section class="section" id="timeline">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="tag mint">时间线</span>
+        <h2>接下来两年怎么走</h2>
+        <p>把大方向和节点写下来，免得一学期过去只剩下"好像很忙"。</p>
+      </div>
+      <div class="timeline reveal">
+        <div class="tl-item">
+          <div class="tl-marker">🎓</div>
+          <div class="tl-when">2026.09</div>
+          <div class="tl-title">入学：智能制造工程</div>
+          <p class="tl-desc">郑州财经学院智能工程学院。第一次完全自己安排时间，也是第一次意识到"没人管"比"有人管"更难。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker">📚</div>
+          <div class="tl-when">2026.12</div>
+          <div class="tl-title">期末冲刺（当前）</div>
+          <p class="tl-desc">高等数学、大学英语、机械制图、人工智能基础四门课同时收尾。<b>高数是最大风险</b>，所以每天固定留时间补基础，而不是只刷题。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker">🧮</div>
+          <div class="tl-when">2027.01</div>
+          <div class="tl-title">寒假：补高数地基</div>
+          <p class="tl-desc">把高数第一学期的概念从零重过一遍（极限、导数、积分），课上没弄懂的地方一条条补回来，目标是不带着窟窿进下学期。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker">📝</div>
+          <div class="tl-when">2027.03</div>
+          <div class="tl-title">大一下：四级 + 专业基础课</div>
+          <p class="tl-desc">大学英语四级最早大一下可以报名，寒假开始背词、练听力。专业基础课开始出现机械、电工相关内容，提前预习。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker">🎯</div>
+          <div class="tl-when">2027.06</div>
+          <div class="tl-title">目标：绩点靠前，能独立出图</div>
+          <p class="tl-desc">保持不挂科是底线，争取绩点进专业前列；技能上能独立画出一套完整零件图，并有一个能讲清楚的小项目。</p>
         </div>
       </div>
     </div>
@@ -1006,12 +1780,12 @@
     <div class="container">
       <div class="section-header reveal">
         <span class="tag blossom">我的原则</span>
-        <h2>大一给自己定的规矩</h2>
+        <h2>在快乐成长的基础上提升自己</h2>
       </div>
       <div class="soft-card no-hover principles-card reveal">
         <div class="principles-header">
-          <h3>学习与成长准则</h3>
-          <p>简单几条，用来提醒自己不要跑偏。</p>
+          <h3>先把自己照顾好，再谈往上走</h3>
+          <p>总纲只有一句：在快乐成长的基础上提升自己。下面几条是把它落到日常。</p>
         </div>
         <table class="principles-table">
           <thead>
@@ -1022,27 +1796,64 @@
           </thead>
           <tbody>
             <tr>
-              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>先把概念弄懂，再做题</td>
-              <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>为了赶进度死记硬背</td>
+              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>先把状态调好再学习，累了就休息</td>
+              <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>用"自律"的名义把自己耗到厌学</td>
             </tr>
             <tr>
-              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>动手实践，画图、写代码、做实验</td>
-              <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>只看视频不动手</td>
+              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>每天学一点真东西，半小时也算数</td>
+              <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>坐在图书馆假装努力</td>
             </tr>
             <tr>
-              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>遇到问题先自己查资料、再问同学老师</td>
+              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>玩就玩透，学就学进去</td>
+              <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>一边焦虑一边刷手机</td>
+            </tr>
+            <tr>
+              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>不懂先自己查、再问人，最后总结成一句话</td>
               <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>遇到困难就放弃或拖延</td>
             </tr>
             <tr>
-              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>保持好奇，关注行业真实应用</td>
-              <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>只盯着考试范围学</td>
-            </tr>
-            <tr>
-              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>规律作息，留出运动和休息时间</td>
+              <td class="do-col" data-label="我会做"><span class="icon check">✓</span>规律作息，留出运动和听歌的时间，保持好奇</td>
               <td class="dont-col" data-label="我不会做"><span class="icon cross">✕</span>熬夜透支身体换短期成绩</td>
             </tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== NOTES / 学习日志 ========== -->
+  <!-- 维护说明：每 1-2 周加一条，格式照抄；只写"学了什么 / 卡在哪 / 下一步"，不写成绩和排名。 -->
+  <section class="section" id="notes">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="tag amber">学习日志</span>
+        <h2>每两周记一条</h2>
+        <p>不写鸡汤，只记录三件事：这周学了什么、卡在哪里、下一步做什么。</p>
+      </div>
+      <div class="soft-card no-hover reveal">
+        <div class="notes-list">
+          <div class="note-item">
+            <div class="note-when">2026.12.08 · 第 15 周</div>
+            <p class="note-body">
+              这周把个人主页从零写完，并且真的发布到了 GitHub Pages。最后一公里卡在"仓库有文件但网址 404"，搞明白发布源要手动开之后一分钟就通了。
+              <span class="dim">下一步：把项目区和学习日志补齐，让这个站能一直更新下去。</span>
+            </p>
+          </div>
+          <div class="note-item">
+            <div class="note-when">2026.12.01 · 第 14 周</div>
+            <p class="note-body">
+              把四门课的截止时间全摊在日历上，才发现离期末只剩三周多。教训是复习计划不能等"闲下来"再排，那时候已经晚了。
+              <span class="dim">下一步：高数每天两道极限题，先从概念重新过，不再硬刷。</span>
+            </p>
+          </div>
+          <div class="note-item">
+            <div class="note-when">2026.11.24 · 第 13 周</div>
+            <p class="note-body">
+              机械制图第一次画完整的零件图：三视图还行，剖视图很慢，尺寸标注总漏。发现问题是"看图太少"，不是"手太笨"。
+              <span class="dim">下一步：每周五张剖视图，先自己画再对答案。</span>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1079,16 +1890,111 @@
     </div>
   </section>
 
+  <!-- ========== GAME / 邀您来挑战 ========== -->
+  <section class="section" id="game">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="tag blossom">邀您来挑战</span>
+        <h2>3×3 数字华容道</h2>
+        <p>把 1 到 8 按顺序排好、空格留在右下角即为通关。只能滑动与空格相邻的数字，不能跳格。</p>
+      </div>
+
+      <div class="soft-card no-hover game-card reveal">
+        <div class="game-top">
+          <label class="name-field">
+            <span class="sr-only">挑战者姓名</span>
+            <input id="playerName" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="挑战者，报上名来" />
+          </label>
+          <div class="game-clock">
+            <span class="clock-time" id="clockValue">00:00</span>
+            <button type="button" class="giveup" id="giveUpBtn" hidden>我认怂了</button>
+          </div>
+          <p class="game-hint">输入名字后点击游戏窗口即开始挑战</p>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="3×3 数字华容道游戏区"></div>
+          <div class="board-cover" id="boardCover">报上名来，点击这里开始挑战</div>
+
+          <div class="coward-overlay" id="cowardOverlay" hidden>
+            <span aria-label="怂">怂</span>
+          </div>
+
+          <div class="timeout-overlay" id="timeoutOverlay" hidden>
+            <div class="timeout-card">
+              <div class="timeout-name" id="timeoutName">挑战者</div>
+              <div class="timeout-big">赖着不死的来了</div>
+              <div class="timeout-sub">用时 01:00 · 已上榜「看看谁最耻辱」</div>
+              <div>
+                <button type="button" class="soft-button" id="timeoutAgainBtn">再来一局</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="win-overlay" id="winOverlay" hidden>
+            <div class="win-card">
+              <div class="win-name" id="winName">挑战者</div>
+              <div class="win-time" id="winTime">00:00</div>
+              <div class="win-award">为您颁发最佳聪明奖——刘子钦认证</div>
+              <div>
+                <button type="button" class="soft-button" id="playAgainBtn">再来一局</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-actions">
+          <button type="button" class="soft-button secondary" id="resetBtn">重新打乱</button>
+          <button type="button" class="soft-button secondary" id="switchBtn">换人挑战</button>
+        </div>
+      </div>
+
+      <div class="game-panels">
+        <div class="soft-card no-hover panel reveal">
+          <h3>排行榜</h3>
+          <p class="panel-sub">只记录成功通关的人，按用时从短到长排列 · 实时同步，每 5 秒刷新</p>
+          <ol class="rank-list" id="rankList"></ol>
+          <p class="panel-empty" id="rankEmpty">还没有人通关，第一名等你来拿。</p>
+          <p class="panel-empty panel-warn" id="storageWarn" hidden>这个浏览器禁用了本地存储，成绩只在本次打开期间有效。</p>
+        </div>
+
+        <div class="soft-card no-hover panel reveal">
+          <h3>耻辱柱</h3>
+          <p class="panel-sub">点了「我认怂了」的人，名字会挂在这根柱子上；人越多转得越快（最快 10 秒一圈）</p>
+          <div class="pillar-stage">
+            <div class="pillar" aria-hidden="true"><span class="pillar-top">怂</span></div>
+            <div class="pillar-names" id="pillarNames"></div>
+          </div>
+          <p class="panel-empty" id="pillarEmpty">柱子目前很干净。</p>
+          <h4 class="shame-title">看看谁最耻辱</h4>
+          <ol class="shame-list" id="shameList"></ol>
+          <p class="panel-empty" id="shameEmpty">还没有人上榜。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ========== CONTACT ========== -->
   <section class="contact-section" id="contact">
     <div class="container">
       <div class="contact-card reveal">
         <h2>欢迎交流</h2>
         <p>如果你也是智能制造或工程相关专业的同学，或者有学习上的建议，欢迎联系我。</p>
-        <div class="contact-links">
-          <a href="tel:18695817670" class="soft-button">18695817670</a>
-          <a href="mailto:3253500385@qq.com" class="soft-button secondary">3253500385@qq.com</a>
+        <div class="contact-plain">
+          <div class="cp-item">
+            <div class="cp-label">邮箱</div>
+            <div class="cp-value">3253500385@qq.com</div>
+          </div>
+          <div class="cp-item">
+            <div class="cp-label">微信号</div>
+            <div class="cp-value">LiuZiQin20071212</div>
+          </div>
+          <div class="cp-item">
+            <div class="cp-label">QQ 号</div>
+            <div class="cp-value">3253500385</div>
+          </div>
         </div>
+        <p class="contact-hint">按住拖动选中即可复制</p>
       </div>
     </div>
   </section>
@@ -1099,6 +2005,8 @@
       <p>© 2026 刘子钦 · 郑州财经学院智能工程学院 · 智能制造工程 · 以 <a href="https://www.stylekit.top/zh/styles/soft-ui" target="_blank" rel="noopener noreferrer">Soft UI</a> 风格呈现</p>
     </div>
   </footer>
+
+  <button type="button" class="to-top" id="toTop" aria-label="回到页面顶部" title="回到顶部">↑</button>
 
   <!-- ========== SCROLL REVEAL & DROPDOWN & ANCHOR ========== -->
   <script>
@@ -1228,6 +2136,590 @@
             window.scrollTo({ top: top, behavior: 'smooth' });
           }, 100);
         }
+      }
+
+      /* ---------- 3×3 数字华容道 ---------- */
+      (function () {
+        var boardEl = document.getElementById('board');
+        if (!boardEl) return;
+
+        var WIN_KEY = 'lzq_huarongdao_wins_v1';
+        var QUIT_KEY = 'lzq_huarongdao_quits_v1';
+
+        var nameInput = document.getElementById('playerName');
+        var clockEl = document.getElementById('clockValue');
+        var giveUpBtn = document.getElementById('giveUpBtn');
+        var winOverlay = document.getElementById('winOverlay');
+        var cowardOverlay = document.getElementById('cowardOverlay');
+        var winName = document.getElementById('winName');
+        var winTime = document.getElementById('winTime');
+        var rankList = document.getElementById('rankList');
+        var rankEmpty = document.getElementById('rankEmpty');
+        var pillarNames = document.getElementById('pillarNames');
+        var pillarEmpty = document.getElementById('pillarEmpty');
+        var resetBtn = document.getElementById('resetBtn');
+        var playAgainBtn = document.getElementById('playAgainBtn');
+        var switchBtn = document.getElementById('switchBtn');
+        var boardCover = document.getElementById('boardCover');
+        var storageWarn = document.getElementById('storageWarn');
+        var shameList = document.getElementById('shameList');
+        var shameEmpty = document.getElementById('shameEmpty');
+        var timeoutOverlay = document.getElementById('timeoutOverlay');
+        var timeoutName = document.getElementById('timeoutName');
+        var timeoutAgainBtn = document.getElementById('timeoutAgainBtn');
+
+        var LIMIT_MS = 60000;
+
+        /* ---------- 实时榜（Supabase） ---------- */
+        var SUPABASE_URL = 'https://qcxxgnrotsbykmmrcvjw.supabase.co';
+        var SUPABASE_KEY = 'sb_publishable_Rzra0g7h2sBN1E0PmdFV3A_pImKAtNL';
+        var POLL_MS = 5000;
+        var cache = { wins: null, shame: null };
+        var lastSignature = '';
+
+        function getWins() {
+          return cache.wins !== null ? cache.wins : readList(WIN_KEY);
+        }
+
+        function getShame() {
+          return cache.shame !== null ? cache.shame : readList(QUIT_KEY);
+        }
+
+        var storageOK = (function () {
+          try {
+            window.localStorage.setItem('__lzq_probe__', '1');
+            window.localStorage.removeItem('__lzq_probe__');
+            return true;
+          } catch (e) {
+            return false;
+          }
+        })();
+        var memoryStore = {};
+
+        var tiles = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+        var running = false;
+        var finished = false;
+        var startAt = 0;
+        var timerId = null;
+        var nameTimer = null;
+        var activeName = '';
+
+        function readList(key) {
+          if (storageOK) {
+            try {
+              var raw = window.localStorage.getItem(key);
+              var arr = raw ? JSON.parse(raw) : [];
+              if (Object.prototype.toString.call(arr) === '[object Array]') {
+                return arr.slice();
+              }
+            } catch (e) {}
+          }
+          return memoryStore[key] ? memoryStore[key].slice() : [];
+        }
+
+        function writeList(key, arr) {
+          memoryStore[key] = arr.slice();
+          if (storageOK) {
+            try {
+              window.localStorage.setItem(key, JSON.stringify(arr));
+            } catch (e) {
+              storageOK = false;
+            }
+          }
+        }
+
+        function requestRemote(method, path, body) {
+          var headers = { 'apikey': SUPABASE_KEY };
+          var opts = { method: method, headers: headers };
+          if (body) {
+            headers['Content-Type'] = 'application/json';
+            headers['Prefer'] = 'return=minimal';
+            opts.body = JSON.stringify(body);
+          }
+          return window.fetch(SUPABASE_URL + path, opts).then(function (res) {
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status);
+            }
+            return res;
+          });
+        }
+
+        function loadRemote() {
+          return requestRemote('GET', '/rest/v1/game_records?select=name,ms,kind,created_at&order=created_at.asc')
+            .then(function (res) {
+              return res.json();
+            })
+            .then(function (rows) {
+              var wins = [];
+              var shame = [];
+              rows.forEach(function (row) {
+                var at = Date.parse(row.created_at) || 0;
+                if (row.kind === 'win') {
+                  wins.push({ name: row.name, ms: row.ms, at: at });
+                } else {
+                  shame.push({ name: row.name, ms: row.ms, type: row.kind, at: at });
+                }
+              });
+              cache.wins = wins;
+              cache.shame = shame;
+              var sig = JSON.stringify(rows);
+              if (sig !== lastSignature) {
+                lastSignature = sig;
+                renderAll();
+              }
+            })
+            .catch(function () {
+              // 远端不可用：继续用本地数据，不影响游戏
+            });
+        }
+
+        function renderAll() {
+          renderRank();
+          renderPillar();
+        }
+
+        function pushRecord(kind, name, ms) {
+          return requestRemote('POST', '/rest/v1/game_records', { name: name, ms: ms, kind: kind })
+            .then(function () {
+              return loadRemote();
+            })
+            .catch(function () {
+              if (kind === 'win') {
+                var wins = readList(WIN_KEY);
+                wins.push({ name: name, ms: ms, at: Date.now() });
+                writeList(WIN_KEY, wins);
+              } else {
+                var quits = readList(QUIT_KEY);
+                quits.push({ name: name, ms: ms, type: kind, at: Date.now() });
+                writeList(QUIT_KEY, quits);
+              }
+              cache.wins = null;
+              cache.shame = null;
+              renderAll();
+            });
+        }
+
+        function fmt(ms) {
+          var total = Math.max(0, Math.floor(ms / 1000));
+          var m = Math.floor(total / 60);
+          var s = total % 60;
+          return (m < 10 ? '0' + m : String(m)) + ':' + (s < 10 ? '0' + s : String(s));
+        }
+
+        function currentName() {
+          return (nameInput.value || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+        }
+
+        function blankIndex() {
+          return tiles.indexOf(0);
+        }
+
+        function isSolved() {
+          for (var i = 0; i < 8; i++) {
+            if (tiles[i] !== i + 1) return false;
+          }
+          return tiles[8] === 0;
+        }
+
+        function renderBoard() {
+          boardEl.innerHTML = '';
+          tiles.forEach(function (val, idx) {
+            var cell;
+            if (val === 0) {
+              cell = document.createElement('div');
+              cell.className = 'tile blank';
+              cell.setAttribute('aria-hidden', 'true');
+            } else {
+              cell = document.createElement('button');
+              cell.type = 'button';
+              cell.className = 'tile';
+              cell.textContent = String(val);
+              cell.setAttribute('aria-label', '数字 ' + val);
+            }
+            cell.setAttribute('data-index', String(idx));
+            boardEl.appendChild(cell);
+          });
+        }
+
+        function neighboursOf(idx) {
+          var r = Math.floor(idx / 3);
+          var c = idx % 3;
+          var list = [];
+          if (r > 0) list.push(idx - 3);
+          if (r < 2) list.push(idx + 3);
+          if (c > 0) list.push(idx - 1);
+          if (c < 2) list.push(idx + 1);
+          return list;
+        }
+
+        function move(idx) {
+          var b = blankIndex();
+          if (neighboursOf(b).indexOf(idx) === -1) return false;
+          tiles[b] = tiles[idx];
+          tiles[idx] = 0;
+          renderBoard();
+          return true;
+        }
+
+        function shuffleNow() {
+          tiles = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+          var b = 8;
+          var last = -1;
+          var guard = 0;
+          do {
+            for (var i = 0; i < 200; i++) {
+              var pool = neighboursOf(b).filter(function (n) { return n !== last; });
+              var pick = pool[Math.floor(Math.random() * pool.length)];
+              var oldBlank = b;
+              tiles[oldBlank] = tiles[pick];
+              tiles[pick] = 0;
+              last = oldBlank;
+              b = pick;
+            }
+            guard++;
+          } while (isSolved() && guard < 20);
+        }
+
+        function animatedShuffle(after) {
+          boardEl.classList.add('shuffling');
+          window.setTimeout(function () {
+            shuffleNow();
+            renderBoard();
+            boardEl.classList.remove('shuffling');
+            if (after) after();
+          }, 760);
+        }
+
+        function showCover() {
+          boardCover.hidden = false;
+        }
+
+        function hideCover() {
+          boardCover.hidden = true;
+        }
+
+        function startTimer() {
+          running = true;
+          startAt = Date.now();
+          activeName = currentName();
+          clockEl.hidden = true;
+          giveUpBtn.hidden = false;
+          timerId = window.setInterval(function () {
+            var elapsed = Date.now() - startAt;
+            clockEl.textContent = fmt(elapsed);
+            if (elapsed >= LIMIT_MS) {
+              timeOut();
+            }
+          }, 200);
+        }
+
+        function stopTimer() {
+          running = false;
+          if (timerId) {
+            window.clearInterval(timerId);
+            timerId = null;
+          }
+        }
+
+        function finishWin() {
+          stopTimer();
+          finished = true;
+          var ms = Date.now() - startAt;
+          var name = currentName();
+          clockEl.hidden = false;
+          clockEl.textContent = fmt(ms);
+          giveUpBtn.hidden = true;
+          winName.textContent = name;
+          winTime.textContent = fmt(ms);
+          winOverlay.hidden = false;
+
+          pushRecord('win', name, ms);
+        }
+
+        function giveUp() {
+          if (!running) return;
+          stopTimer();
+          finished = true;
+          var ms = Date.now() - startAt;
+          giveUpBtn.hidden = true;
+          clockEl.hidden = false;
+          clockEl.textContent = fmt(ms);
+          cowardOverlay.hidden = false;
+
+          pushRecord('quit', currentName() || '无名氏', ms);
+        }
+
+        function timeOut() {
+          if (!running) return;
+          stopTimer();
+          finished = true;
+          var name = currentName() || '无名氏';
+          giveUpBtn.hidden = true;
+          clockEl.hidden = false;
+          clockEl.textContent = fmt(LIMIT_MS);
+          timeoutName.textContent = name;
+          timeoutOverlay.hidden = false;
+
+          pushRecord('timeout', name, LIMIT_MS);
+        }
+
+        function resetGame() {
+          if (nameTimer) {
+            window.clearTimeout(nameTimer);
+            nameTimer = null;
+          }
+          stopTimer();
+          running = false;
+          finished = false;
+          clockEl.hidden = false;
+          clockEl.textContent = '00:00';
+          giveUpBtn.hidden = true;
+          winOverlay.hidden = true;
+          cowardOverlay.hidden = true;
+          timeoutOverlay.hidden = true;
+          animatedShuffle(showCover);
+        }
+
+        function switchPlayer() {
+          activeName = '';
+          nameInput.value = '';
+          nameInput.classList.remove('need-name');
+          resetGame();
+        }
+
+        function renderRank() {
+          var wins = getWins().slice().sort(function (a, b) { return a.ms - b.ms; });
+          rankList.innerHTML = '';
+          wins.forEach(function (item, i) {
+            var li = document.createElement('li');
+            var no = document.createElement('span');
+            no.className = 'rank-no';
+            no.textContent = String(i + 1);
+            var nm = document.createElement('span');
+            nm.className = 'rank-name';
+            nm.textContent = item.name || '无名氏';
+            var tm = document.createElement('span');
+            tm.className = 'rank-time';
+            tm.textContent = fmt(item.ms);
+            li.appendChild(no);
+            li.appendChild(nm);
+            li.appendChild(tm);
+            rankList.appendChild(li);
+          });
+          rankEmpty.hidden = wins.length > 0;
+        }
+
+        var pillarEls = [];
+        var orbitStarted = false;
+        var orbitAngle = 0;
+        var orbitLast = 0;
+
+        /* 转速参数：1 人 24 秒一圈，每多一人快 2 秒，
+           最快 10 秒一圈；到达极限后人数再多，角速度也不再增加。 */
+        var BASE_LAP_SECONDS = 24;
+        var LAP_STEP_SECONDS = 2;
+        var MIN_LAP_SECONDS = 10;
+
+        function orbitSpeed() {
+          var n = pillarEls.length;
+          var lap = Math.max(MIN_LAP_SECONDS, BASE_LAP_SECONDS - (n - 1) * LAP_STEP_SECONDS);
+          return (2 * Math.PI) / lap;
+        }
+
+        var RING_COUNT = 3;
+        var RING_MID = (RING_COUNT - 1) / 2;
+
+        function placePillarNames(offset) {
+          if (!pillarEls.length) return;
+          var w = pillarNames.clientWidth || 300;
+          var h = pillarNames.clientHeight || 420;
+          var baseR = Math.max(76, Math.min(w * 0.36, 132));
+          var bandTop = h * 0.22;
+          var bandGap = RING_COUNT > 1 ? (h * 0.56) / (RING_COUNT - 1) : 0;
+          for (var i = 0; i < pillarEls.length; i++) {
+            var item = pillarEls[i];
+            var k = item.ring;
+            var isMid = k === Math.round(RING_MID);
+            var rr = baseR * (isMid ? 1 : 0.86);
+            var cy = bandTop + bandGap * k;
+            var angle = item.phase + offset * (1 + (k - RING_MID) * 0.08);
+            var x = Math.cos(angle) * rr;
+            var y = Math.sin(angle) * rr * 0.38;
+            var depth = (Math.sin(angle) + 1) / 2;
+            var scale = 0.78 + depth * 0.27;
+            var opacity = 0.45 + depth * 0.55;
+            item.el.style.top = cy.toFixed(1) + 'px';
+            item.el.style.transform =
+              'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+            item.el.style.opacity = opacity.toFixed(2);
+            item.el.style.zIndex = depth > 0.5 ? '3' : '1';
+          }
+        }
+
+        function runOrbit() {
+          if (orbitStarted) return;
+          orbitStarted = true;
+          if (prefersReducedMotion) {
+            placePillarNames(orbitAngle);
+            return;
+          }
+          orbitLast = 0;
+          var frame = function (now) {
+            if (!pillarEls.length) {
+              orbitStarted = false;
+              return;
+            }
+            if (!orbitLast) orbitLast = now;
+            var dt = Math.min((now - orbitLast) / 1000, 0.05);
+            orbitLast = now;
+            orbitAngle += dt * orbitSpeed();
+            placePillarNames(orbitAngle);
+            window.requestAnimationFrame(frame);
+          };
+          window.requestAnimationFrame(frame);
+        }
+
+        function renderPillar() {
+          var quits = getShame().slice();
+          pillarNames.innerHTML = '';
+          pillarEls = [];
+          var counts = [];
+          var seen = [];
+          for (var r = 0; r < RING_COUNT; r++) {
+            counts.push(0);
+            seen.push(0);
+          }
+          quits.forEach(function (item, i) {
+            counts[i % RING_COUNT] += 1;
+          });
+          quits.forEach(function (item, i) {
+            var ring = i % RING_COUNT;
+            var step = 360 / Math.max(counts[ring], 1);
+            var span = document.createElement('span');
+            span.className = 'pillar-name';
+            span.textContent = item.name || '无名氏';
+            pillarNames.appendChild(span);
+            pillarEls.push({
+              el: span,
+              ring: ring,
+              phase: (seen[ring] * step) * Math.PI / 180
+            });
+            seen[ring] += 1;
+          });
+          pillarEmpty.hidden = quits.length > 0;
+          placePillarNames(orbitAngle);
+          if (quits.length) runOrbit();
+          renderShame();
+        }
+
+        function renderShame() {
+          var raw = getShame();
+          var items = [];
+          for (var i = 0; i < raw.length; i++) {
+            var x = raw[i] || {};
+            items.push({
+              name: x.name ? x.name : '无名氏',
+              ms: typeof x.ms === 'number' ? x.ms : 0,
+              type: x.type === 'timeout' ? 'timeout' : 'quit',
+              at: x.at ? x.at : 0
+            });
+          }
+          items.sort(function (a, b) {
+            if (a.type !== b.type) return a.type === 'timeout' ? -1 : 1;
+            if (a.ms !== b.ms) return a.ms - b.ms;
+            return a.at - b.at;
+          });
+          shameList.innerHTML = '';
+          items.forEach(function (item, idx) {
+            var li = document.createElement('li');
+            li.className = 'shame-row' + (item.type === 'timeout' ? ' timeout' : '');
+            var no = document.createElement('span');
+            no.className = 'rank-no';
+            no.textContent = String(idx + 1);
+            var nm = document.createElement('span');
+            nm.className = 'shame-name';
+            nm.textContent = item.name;
+            li.appendChild(no);
+            li.appendChild(nm);
+            if (item.type === 'timeout') {
+              var tag = document.createElement('span');
+              tag.className = 'shame-tag';
+              tag.textContent = '赖着不死';
+              li.appendChild(tag);
+            }
+            var tm = document.createElement('span');
+            tm.className = 'shame-time';
+            tm.textContent = item.ms > 0 ? fmt(item.ms) : '—';
+            li.appendChild(tm);
+            shameList.appendChild(li);
+          });
+          shameEmpty.hidden = items.length > 0;
+        }
+
+        boardEl.addEventListener('click', function (e) {
+          if (finished) return;
+          if (boardEl.classList.contains('shuffling')) return;
+          if (!running) {
+            if (!currentName()) {
+              nameInput.classList.add('need-name');
+              nameInput.focus();
+              return;
+            }
+            startTimer();
+            hideCover();
+          }
+          var cell = e.target && e.target.closest ? e.target.closest('.tile') : null;
+          if (!cell || cell.classList.contains('blank')) return;
+          var idx = parseInt(cell.getAttribute('data-index'), 10);
+          if (!isNaN(idx) && move(idx) && isSolved()) {
+            finishWin();
+          }
+        });
+
+        giveUpBtn.addEventListener('click', giveUp);
+        resetBtn.addEventListener('click', resetGame);
+        playAgainBtn.addEventListener('click', resetGame);
+        timeoutAgainBtn.addEventListener('click', resetGame);
+        switchBtn.addEventListener('click', switchPlayer);
+        nameInput.addEventListener('input', function () {
+          nameInput.classList.remove('need-name');
+          if (nameTimer) {
+            window.clearTimeout(nameTimer);
+            nameTimer = null;
+          }
+          if (!activeName) return;
+          if (currentName() === activeName) return;
+          nameTimer = window.setTimeout(function () {
+            nameTimer = null;
+            activeName = currentName();
+            resetGame();
+          }, 600);
+        });
+
+        renderBoard();
+        renderRank();
+        renderPillar();
+        if (!storageOK) storageWarn.hidden = false;
+        loadRemote();
+        window.setInterval(loadRemote, POLL_MS);
+        animatedShuffle(showCover);
+      })();
+
+      /* ---------- 回到顶部 ---------- */
+      var toTopBtn = document.getElementById('toTop');
+      if (toTopBtn) {
+        var syncToTop = function () {
+          if (window.pageYOffset > 600) {
+            toTopBtn.classList.add('show');
+          } else {
+            toTopBtn.classList.remove('show');
+          }
+        };
+        window.addEventListener('scroll', syncToTop, { passive: true });
+        syncToTop();
+        toTopBtn.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
       }
     })();
   </script>
