@@ -1562,7 +1562,7 @@
           我是<strong>刘子钦</strong>，目前就读于<strong>郑州财经学院智能工程学院</strong>，专业是<strong>智能制造工程</strong>，大一。选择这个专业，是因为我对“机器怎么变得更聪明、生产怎么变得更高效”这件事一直很好奇。
         </p>
         <p>
-          大一上这半年我先疯玩了仨月，已经玩的我觉得啥都不好玩了，但在我阴差阳错了解到 DeepSeek Harness 后，我却出乎意料地迷上了 DeepSeek 很了解我甚至比我都了解我的感觉，渐渐地她就成为我的得力助手，她不仅是我的规划者更是我的监督者，她总能提出新的问题或建议的行为令我的思想也更加开阔，而我也在跟她的交谈中思维逻辑更加缜密，如今的我总想到一些不符合我计划条件的情况并提前加以补救。
+          但在我阴差阳错了解到 DeepSeek Harness 后，我却出乎意料地迷上了 DeepSeek 很了解我甚至比我都了解我的感觉，渐渐地她就成为我的得力助手，她不仅是我的规划者更是我的监督者，她总能提出新的问题或建议的行为令我的思想也更加开阔，而我也在跟她的交谈中思维逻辑更加缜密，如今的我总想到一些不符合我计划条件的情况并提前加以补救。
         </p>
       </div>
 
@@ -1631,11 +1631,11 @@
         <div class="soft-card learning-card reveal">
           <div class="icon-chip">🤖</div>
           <h3>人工智能基础</h3>
-          <p>从人工智能的来龙去脉到最基础的方法与模型，先把概念弄清楚，再动手写代码，不做只会调包的人。</p>
+          <p>从人工智能的来龙去脉，到最基础的方法与模型，先把概念和原理弄清楚，知道它为什么能成立，而不是只记住一个结论。</p>
           <div class="course-list">
             <span class="course-tag amber">人工智能基础</span>
             <span class="course-tag amber">机器学习</span>
-            <span class="course-tag amber">Python</span>
+            <span class="course-tag amber">原理与方法</span>
           </div>
         </div>
       </div>
@@ -1703,12 +1703,12 @@
             <span class="badge wip">进行中</span>
           </div>
           <p class="project-desc">
-            把高数的概念和错题、英语听力的原文按主题整理起来，目标是"学完能查得到、错过的错不再犯"。目前是手写加 Word，下一步想用 Python 做一个按关键词检索的小工具。
+            把高数的概念和错题、英语听力的原文按主题整理起来，目标是"学完能查得到、错过的错不再犯"。目前是手写加 Word，下一步按章节和关键词做成一张能快速翻查的索引。
           </p>
           <div class="project-tags">
             <span class="course-tag">笔记方法</span>
             <span class="course-tag">Word</span>
-            <span class="course-tag amber">Python（计划）</span>
+            <span class="course-tag amber">分类索引</span>
           </div>
         </div>
 
@@ -1721,11 +1721,12 @@
             <span class="badge plan">计划中</span>
           </div>
           <p class="project-desc">
-            从三视图、剖视图开始练，目标寒假结束前手绘和软件各画完一套完整零件图。现在还没有成型的作品，所以先记在这里，做出来再换成图纸截图。
+            从三视图、剖视图开始练，目标寒假结束前画完一套完整的零件图。现在还没有成型的作品，所以先记在这里，做出来再换成图纸照片。
           </p>
           <div class="project-tags">
             <span class="course-tag mint">机械制图</span>
-            <span class="course-tag">AutoCAD（自学）</span>
+            <span class="course-tag">三视图</span>
+            <span class="course-tag">剖视图</span>
           </div>
         </div>
       </div>
@@ -2177,12 +2178,39 @@
         var cache = { wins: null, shame: null };
         var lastSignature = '';
 
+        /* 榜单里永久屏蔽的测试名字 */
+        var IGNORE_NAMES = ['1', '2', '神'];
+
+        function isIgnored(name) {
+          return IGNORE_NAMES.indexOf(String(name || '').trim()) !== -1;
+        }
+
+        /* 排行榜按名字去重，只保留用时最短的那条 */
+        function keepFastest(list) {
+          var map = Object.create(null);
+          var order = [];
+          list.forEach(function (item) {
+            var key = String(item.name || '').trim();
+            if (!map[key]) {
+              map[key] = item;
+              order.push(key);
+            } else if (item.ms < map[key].ms) {
+              map[key] = item;
+            }
+          });
+          return order.map(function (k) {
+            return map[k];
+          });
+        }
+
         function getWins() {
-          return cache.wins !== null ? cache.wins : readList(WIN_KEY);
+          var raw = cache.wins !== null ? cache.wins : readList(WIN_KEY);
+          return keepFastest(raw.filter(function (x) { return !isIgnored(x.name); }));
         }
 
         function getShame() {
-          return cache.shame !== null ? cache.shame : readList(QUIT_KEY);
+          var raw = cache.shame !== null ? cache.shame : readList(QUIT_KEY);
+          return raw.filter(function (x) { return !isIgnored(x.name); });
         }
 
         var storageOK = (function () {
