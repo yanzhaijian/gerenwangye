@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>晶圆质检 · 智能工厂</title>
+<style>
+  :root{
+    --bg:#070c12; --ink:#dfeaf2; --dim:#7c93a4;
+    --cyan:#3fe0c8; --amber:#ffb347; --red:#ff5f6d; --violet:#9d7bff;
+    --panel:rgba(10,18,26,.86);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #14313d 0%, transparent 60%),
+      radial-gradient(900px 600px at 90% 110%, #1b1830 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  #app{position:relative; width:min(96vw, 1100px); aspect-ratio:960/640;}
+  canvas#cv{width:100%; height:100%; display:block; border-radius:18px;
+    background:#060a10; box-shadow:0 32px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(63,224,200,.14) inset;}
+  .overlay{
+    position:absolute; inset:0; display:none; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; padding:5% 8%;
+    background:linear-gradient(180deg, rgba(4,8,12,.82), rgba(4,8,12,.94));
+    backdrop-filter:blur(6px); border-radius:18px; text-align:center;
+    animation:fade .28s ease both;
+  }
+  .overlay.on{display:flex}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  h1{font-size:clamp(26px,4.2vw,46px); margin:0; letter-spacing:.06em;
+     background:linear-gradient(92deg,#8ff5e4,#3fe0c8 40%,#9d7bff);
+     -webkit-background-clip:text; background-clip:text; color:transparent;}
+  h2{font-size:clamp(18px,2.2vw,26px); margin:0; color:var(--cyan); letter-spacing:.04em}
+  .sub{color:var(--dim); font-size:clamp(12px,1.4vw,15px); line-height:1.9; max-width:640px; margin:0}
+  .sub b{color:var(--amber); font-weight:600}
+  .row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:6px}
+  button{
+    font-family:inherit; font-size:clamp(13px,1.5vw,16px); letter-spacing:.08em;
+    color:#04141a; background:linear-gradient(180deg,#6ff0dc,#2fc9b2);
+    border:0; border-radius:999px; padding:12px 30px; cursor:pointer;
+    box-shadow:0 10px 26px rgba(63,224,200,.28), 0 0 0 1px rgba(255,255,255,.22) inset;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  button:hover{transform:translateY(-1px); filter:brightness(1.08)}
+  button:active{transform:translateY(1px) scale(.99)}
+  button.ghost{background:transparent; color:var(--ink); box-shadow:0 0 0 1px rgba(223,234,242,.28) inset}
+  button.ghost:hover{background:rgba(223,234,242,.06)}
+  #btnPredict.attn{
+    background:linear-gradient(180deg,#ffd88f,#ffb347); color:#2b1800;
+    animation:pulse 1.3s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.055)} }
+  .ver{position:absolute; left:18px; bottom:12px; font-size:11px; color:rgba(223,234,242,.32); letter-spacing:.08em}
+  .pips{display:flex; gap:9px; margin:2px 0 4px}
+  .pips i{display:block; width:10px; height:10px; border-radius:50%;
+    background:rgba(223,234,242,.16); transition:background .2s ease, box-shadow .2s ease}
+  .pips i.on{background:var(--cyan); box-shadow:0 0 10px rgba(63,224,200,.75)}
+  .ctrl{width:100%; max-width:540px; text-align:left; margin:8px 0}
+  .ctrl label{display:flex; justify-content:space-between; font-size:13px; color:var(--dim); margin-bottom:7px; letter-spacing:.04em}
+  .ctrl label b{color:var(--cyan); font-weight:600; font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%; height:22px; background:transparent; accent-color:#3fe0c8; cursor:pointer}
+  .seg{display:flex; gap:8px}
+  .seg button{flex:1; padding:9px 0; font-size:13px; background:rgba(255,255,255,.05);
+    color:var(--ink); box-shadow:0 0 0 1px rgba(223,234,242,.2) inset}
+  .seg button.on{background:linear-gradient(180deg,#6ff0dc,#2fc9b2); color:#04141a;
+    box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
+
+  #playerName{
+    width:min(100%,420px); padding:12px 18px; border-radius:999px; margin:4px 0;
+    background:rgba(255,255,255,.05); border:1px solid rgba(223,234,242,.18);
+    color:var(--ink); font-family:inherit; font-size:15px; text-align:center; letter-spacing:.06em;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  #playerName:focus{border-color:rgba(63,224,200,.6); box-shadow:0 0 0 3px rgba(63,224,200,.12)}
+  #playerName::placeholder{color:rgba(223,234,242,.35)}
+  #playerName.need-name{animation:shake .4s; border-color:var(--red); box-shadow:0 0 0 3px rgba(255,95,109,.18)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  .rank-board{width:100%; max-height:46vh; overflow-y:auto;
+    display:flex; flex-direction:column; gap:8px; padding:2px 2px 2px 0; margin:2px 0}
+  .rank-card{background:rgba(255,255,255,.045); border-radius:12px; padding:9px 12px;
+    text-align:left; box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;
+    border-left:3px solid transparent}
+  .rank-card.g-you{border-left-color:#3fe0c8; background:linear-gradient(90deg,rgba(63,224,200,.10),rgba(255,255,255,.03) 60%)}
+  .rank-card.g-liang{border-left-color:#ffb347; background:linear-gradient(90deg,rgba(255,179,71,.10),rgba(255,255,255,.03) 60%)}
+  .rank-card.g-cha{border-left-color:#ff5f6d; background:linear-gradient(90deg,rgba(255,95,109,.10),rgba(255,255,255,.03) 60%)}
+  .rank-top{display:flex; align-items:baseline; gap:8px}
+  .rank-no{color:var(--amber); font-weight:700; font-size:13px; min-width:24px}
+  .rank-score{color:var(--cyan); font-weight:700; font-size:18px; font-variant-numeric:tabular-nums}
+  .rank-tag{font-size:11px; padding:1px 7px; border-radius:999px; font-weight:600; letter-spacing:.05em}
+  .rank-time{margin-left:auto; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums}
+  .g-you .rank-score{color:#3fe0c8}   .g-you .rank-tag{color:#3fe0c8; background:rgba(63,224,200,.14)}
+  .g-liang .rank-score{color:#ffb347} .g-liang .rank-tag{color:#ffb347; background:rgba(255,179,71,.14)}
+  .g-cha .rank-score{color:#ff5f6d}   .g-cha .rank-tag{color:#ff5f6d; background:rgba(255,95,109,.14)}
+  .rank-names{margin-top:6px}
+  .rank-name{padding:5px 0; font-size:13px; border-top:1px solid rgba(255,255,255,.08)}
+  .rank-name:first-child{border-top:0; padding-top:0}
+  .rank-name.me{color:var(--amber)}
+  .rank-empty{margin:4px 0; font-size:12px}
+
+  /* 首页两栏：左边玩，右边看榜 */
+  #scrMenu{padding:3% 4%}
+  .menu-grid{display:flex; gap:26px; width:100%; max-width:940px; align-items:flex-start; justify-content:center}
+  .menu-left{flex:1 1 58%; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center}
+  .menu-right{flex:0 0 300px; display:flex; flex-direction:column; gap:6px; text-align:left}
+  .rank-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:2px}
+  .rank-head h3{margin:0; font-size:12px; letter-spacing:.22em; color:var(--dim); text-transform:uppercase}
+  .live{display:inline-flex; align-items:center; gap:5px; font-size:11px; color:rgba(63,224,200,.85); margin-right:auto}
+  .live i{width:6px; height:6px; border-radius:50%; background:#3fe0c8; box-shadow:0 0 8px rgba(63,224,200,.9);
+    animation:livePulse 2s ease-in-out infinite}
+  @keyframes livePulse{0%,100%{opacity:.35; transform:scale(.9)} 50%{opacity:1; transform:scale(1.15)}}
+  #rankCount{font-size:12px; color:rgba(223,234,242,.4)}
+  .rank-hint{margin:2px 0 0; font-size:11px; color:rgba(223,234,242,.35); line-height:1.6}
+  .notice{color:var(--amber); font-size:12px; letter-spacing:.02em; opacity:.9;
+    padding:6px 14px; border-radius:999px; background:rgba(255,179,71,.08);
+    box-shadow:0 0 0 1px rgba(255,179,71,.22) inset; max-width:100%}
+  @media (max-width:820px){
+    .menu-grid{flex-direction:column; align-items:center}
+    .menu-right{flex:1 1 auto; width:100%; max-width:420px}
+  }
+  .hudhint{position:absolute; right:18px; top:14px; display:flex; gap:8px}
+  .hudhint button{padding:7px 14px; font-size:12px; background:rgba(10,20,28,.7); color:var(--dim);
+    box-shadow:0 0 0 1px rgba(223,234,242,.16) inset}
+  #padWrap{position:relative; width:min(58vmin,300px); aspect-ratio:1; border-radius:16px;
+    background:#0a141b; box-shadow:0 0 0 1px rgba(63,224,200,.22) inset, 0 12px 30px rgba(0,0,0,.5);}
+  #pad{width:100%; height:100%; display:block; border-radius:16px; touch-action:none; cursor:crosshair}
+  .guess{font-size:clamp(14px,1.7vw,18px); min-height:1.6em}
+  .ok{color:var(--cyan)} .bad{color:var(--red)}
+  .tagline{color:var(--dim); font-size:12px; letter-spacing:.22em; text-transform:uppercase; opacity:.8}
+  .big{font-size:clamp(30px,5vw,54px); font-weight:700; color:var(--amber); letter-spacing:.04em}
+  .cards{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:4px 0 2px}
+  .stat{min-width:104px; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,.04);
+    box-shadow:0 0 0 1px rgba(255,255,255,.07) inset}
+  .stat i{display:block; font-style:normal; color:var(--dim); font-size:11px; letter-spacing:.16em; margin-bottom:4px}
+  .stat b{font-size:clamp(16px,2vw,22px); color:var(--cyan); font-weight:600}
+  .help{max-width:720px; text-align:left; color:#a9bccb; font-size:clamp(12px,1.3vw,14px); line-height:1.95}
+  .help h3{color:var(--cyan); font-size:15px; margin:14px 0 4px}
+  .help code{color:var(--amber); background:rgba(255,179,71,.1); padding:1px 6px; border-radius:5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" width="960" height="640"></canvas>
+
+  <div class="hudhint">
+    <button id="btnPause" class="ghost" title="暂停 (Esc)">⏸ 暂停</button>
+    <button id="btnSound" class="ghost" title="音效开关">♪ 开</button>
+    <button id="btnHelp" class="ghost" title="说明">? 说明</button>
+  </div>
+  <div class="ver">v4.3</div>
+
+  <!-- 开始页 -->
+  <div class="overlay on" id="scrMenu">
+    <div class="menu-grid">
+      <div class="menu-left">
+        <div class="tagline">Smart Factory · Quality Inspection</div>
+        <h1>晶圆质检</h1>
+        <p class="sub">
+          流水线上的芯片一闪而过，你要在<b>倒计时结束前</b>点出所有次品。<br />
+          点中次品边缘得 <b>1 分</b>；点中芯片<b>正中的焊点</b>得 <b>N+1 分</b>（N 为连续点中的次数）。<br />
+          每完成一组（8 批），再按当时的连击次数加分。每过 5 关进入一次<b>模型训练关</b>，<br />
+          训练次数越多产线越苛刻：芯片缩小 → 随机摆放 → 再缩小 → 只剩中心焊点。<br />
+          点错良品或漏检，都会掉一颗心。
+        </p>
+        <p class="sub notice">由于这是一个练习鼠标熟练度的游戏，所以仅限电脑端游玩</p>
+        <input id="playerName" type="text" maxlength="12" autocomplete="off" spellcheck="false"
+               placeholder="报上名来（鼠标点这里输入）" />
+        <div class="row">
+          <button id="btnStart">经典模式</button>
+          <button id="btnCustom" class="ghost">自定义模式</button>
+        </div>
+        <div class="row">
+          <button id="btnSwitch" class="ghost">换个玩家</button>
+        </div>
+        <p class="sub" style="font-size:12px;opacity:.7">最高分：<span id="bestScore">0</span></p>
+      </div>
+
+      <div class="menu-right">
+        <div class="rank-head">
+          <h3>排行榜</h3>
+          <span class="live"><i></i>实时</span>
+          <span id="rankCount"></span>
+        </div>
+        <div class="rank-board" id="rankBoard"></div>
+        <p class="sub rank-empty" id="rankEmpty">还没有人上榜，第一个来试产的会是你吗？</p>
+        <p class="rank-hint">
+          <span style="color:#3fe0c8">■ 优</span> ≥400　
+          <span style="color:#ffb347">■ 良</span> ≥150　
+          <span style="color:#ff5f6d">■ 差</span> &lt;150<br />
+          同名只留最佳 · 同分按用时
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义模式 -->
+  <div class="overlay" id="scrCustom">
+    <div class="tagline">Custom Mode</div>
+    <h2>自定义模式</h2>
+    <div class="ctrl">
+      <label>晶圆尺寸 <b id="vSize">100%</b></label>
+      <input type="range" id="rSize" min="50" max="130" step="5" value="100" />
+    </div>
+    <div class="ctrl">
+      <label>摆放方式 <b id="vScatter">九宫格</b></label>
+      <div class="seg">
+        <button id="bLine">一字型</button>
+        <button id="bGrid" class="on">九宫格</button>
+        <button id="bScatter">随机</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <label>倒计时时长 <b id="vDur">3.5s</b></label>
+      <input type="range" id="rDur" min="10" max="60" step="1" value="35" />
+    </div>
+    <div class="row">
+      <button id="btnStartCustom">开始</button>
+      <button id="btnBackMenu" class="ghost">返回</button>
+    </div>
+  </div>
+
+  <!-- 训练关 -->
+  <div class="overlay" id="scrTrain">
+    <div class="tagline">Model Training</div>
+    <h2>模型训练关</h2>
+    <p class="sub" id="trainTask">请写下数字 <b>7</b></p>
+    <div class="pips" id="pips"></div>
+    <div id="padWrap"><canvas id="pad" width="168" height="168"></canvas></div>
+    <p class="guess" id="trainFeed">写完点「交给模型识别」</p>
+    <div class="row">
+      <button id="btnPredict">交给模型识别</button>
+      <button id="btnClear" class="ghost">清空重写</button>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div class="overlay" id="scrOver">
+    <div class="tagline">Shift Finished</div>
+    <h2 id="overName">无名氏</h2>
+    <div class="big" id="overScore">0</div>
+    <p class="sub" style="margin-top:-4px">评级 <b id="overGrade" style="font-size:1.3em;letter-spacing:.1em">良</b></p>
+    <div class="cards">
+      <div class="stat"><i>用时</i><b id="overTime">00:00</b></div>
+      <div class="stat"><i>到达关卡</i><b id="overLevel">1</b></div>
+      <div class="stat"><i>最高中心连击</i><b id="overCombo">0</b></div>
+    </div>
+    <p class="sub" id="overComment"></p>
+    <p class="sub" id="overRank" style="color:var(--amber)"></p>
+    <div class="row">
+      <button id="btnAgain">再来一局</button>
+      <button id="btnMenu" class="ghost">回到首页</button>
+    </div>
+  </div>
+
+  <!-- 暂停 -->
+  <div class="overlay" id="scrPause">
+    <div class="tagline">Paused</div>
+    <h2>已暂停</h2>
+    <p class="sub">倒计时已冻结，放心吧。</p>
+    <div class="row">
+      <button id="btnResume">继续质检</button>
+      <button id="btnQuit" class="ghost">回到主页</button>
+    </div>
+  </div>
+
+  <!-- 说明 -->
+  <div class="overlay" id="scrHelp">
+    <h2>玩法与原理</h2>
+    <div class="help">
+      <h3>经典模式</h3>
+      每批芯片同时亮起，倒计时结束时自动判定。次品有四种：<b>缺角</b>（边角被切掉）、<b>裂纹</b>（细折线）、<b>污点</b>（暗斑）、<b>色差</b>（整片偏黄）。
+      <h3>计分规则</h3>
+      · 点中次品、但没点中正中的焊点：<b>1 分</b>；<br />
+      · 点中芯片正中的焊点：得 <b>N+1 分</b>，N 为连续点中中心的次数（2、3、4、5…）；<br />
+      · 点到次品边缘或点错良品，连击立刻归零；<br />
+      · 每完成一组（一关 8 批），再按当时的连击次数 <b>N</b> 加分；漏检或点错会让连击归零，那组就没有这分。<br />
+      点错良品或漏检各掉一颗心，5 颗心用完结束。每关 8 批，关卡越高次品越多、时间越短。
+      <h3>难度升级</h3>
+      每过 5 关是训练关，训练结束会触发一次产线升级，之后一直维持：<br />
+      · 第 1 次训练后：<b>芯片缩小</b>（约为原来的 78%，中心焊点也更小）；<br />
+      · 第 2 次训练后：<b>晶圆随机摆放</b>（芯片散落在圆盘内，不再排成网格）；<br />
+      · 第 3 次训练后：<b>芯片再次缩小</b>（约为原来的 64%）；<br />
+      · 第 4 次训练后：<b>只剩中心焊点</b>，芯片化为一颗颗光点，点中即计连击（不再区分边缘）。<br />
+      底部的倒计时条是"满格逐渐变短"：剩 2/3 以上是绿色，中间三分之一转黄，最后三分之一转红。
+      <h3>自定义模式</h3>
+      主页第二个入口，可自己调三个参数：<b>晶圆尺寸</b>（50%–130%）、<b>摆放方式</b>（一字型 5 颗一行 / 九宫格 9 颗 / 随机散落）、<b>倒计时时长</b>（1.0–6.0 秒）。这个模式不插入训练关，适合反复练手感或做难度实验。
+      <h3>暂停</h3>
+      游戏中点右上角「⏸ 暂停」，倒计时立刻冻结（用时也一起冻结）；可以继续，或直接退回主页。
+      <h3>记分与排行</h3>
+      只有一种结束方式：<b>5 次失误用完</b>。结算显示名字、分数、用时，并按分数评「优 / 良 / 差」（≥400 优、≥150 良、其余差）。排行榜按分数降序、同分按用时升序；<b>同一个人只留最好的一局</b>；分数和用时都相同的，合并进同一板块，名字之间用横线分隔。
+      <h3>操作方式</h3>
+      全部操作都能用鼠标完成：点输入框输名字、点按钮选模式、点画布开工、点芯片找次品、点暂停按钮休息。计时从你点画布那一下开始。
+      <h3>训练关 · AI 认字</h3>
+      每过 5 关进入一次。系统随机要求你写一个数字，你写完后交给人脸前的模型识别。模型用 <code>k-NN（k=3）</code>：把手写图像缩成 28×28 灰度图，和训练集里每个样本算欧氏距离，取最近的 3 个投票决定答案。
+      <h3>它为什么会"越玩越准"</h3>
+      初始训练集只有程序用字体骨架生成的少量样本（约 40 个），所以一开始经常认错；每次你写对却被认错，这个真实笔迹会以正确标签加入训练集，下次同类笔迹就会被最近的邻居"拉"回来。这就是最近邻分类的在线学习过程，也是你把"训练数据"这件事亲手做了一遍。
+      <h3>操作</h3>
+      鼠标 / 手指点击芯片即可；训练关在画布上写字。右上角可开关音效。
+    </div>
+    <div class="row"><button id="btnCloseHelp">知道了</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ============ 基础 ============
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = 960, H = 640;
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+  const rand = (a,b)=>a+Math.random()*(b-a);
+  const randInt = (a,b)=>Math.floor(rand(a,b+1));
+  const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+
+  function fitDPR(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W*dpr; cv.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  fitDPR();
+  window.addEventListener('resize', ()=>{ fitDPR(); });
+
+  // ============ 音效（WebAudio 合成，无外部资源） ============
+  const Sound = {
+    on: true,
+    ac: null,
+    ensure(){
+      if(!this.ac){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) this.ac = new AC();
+      }
+      if(this.ac && this.ac.state === 'suspended') this.ac.resume();
+      return this.ac;
+    },
+    beep(freq, dur, type='sine', gain=0.06, slide=0){
+      if(!this.on) return;
+      const ac = this.ensure(); if(!ac) return;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = freq;
+      if(slide) o.frequency.linearRampToValueAtTime(freq+slide, ac.currentTime+dur);
+      g.gain.setValueAtTime(gain, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime+dur);
+    },
+    good(){ this.beep(880,0.08,'triangle',0.07); },
+    bad(){ this.beep(180,0.22,'sawtooth',0.08,-60); },
+    pass(){ this.beep(660,0.1,'sine',0.06,220); },
+    level(){ this.beep(520,0.1,'triangle',0.07,260); setTimeout(()=>this.beep(780,0.14,'triangle',0.07,260),110); }
+  };
+
+  // ============ 游戏状态 ============
+  const S = {
+    scene:'menu',
+    level:1, score:0, lives:5, maxLives:5, centerStreak:0, maxStreak:0,
+    shrinkLevel:0, scatter:false, trainCount:0,
+    mode:'classic', paused:false, custom:{ size:1, layout:'grid', duration:3.5 },
+    startedAt:0, pausedAccum:0, pauseAt:0, clockText:'00:00', lastClock:0,
+    batch:0, batchesPerLevel:8,
+    dies:[], batchT:0, batchDur:3.6, batchDone:false, interT:0, pending:0,
+    floats:[], shake:0, flash:0, hitPulse:0,
+    time:0, gameOverT:0,
+    trainRound:0, trainTarget:0, trainBusy:false, roundScored:false, canPredict:true,
+    recent:[]  // 最近识别对错记录
+  };
+
+  const BEST_KEY = 'wafer_qc_best_v1';
+  let best = 0;
+  try{ best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; }catch(e){ best = 0; }
+
+  const nameInput = $('playerName');
+  let activeName = '';
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function currentName(){
+    return (nameInput.value || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  }
+
+  // 自定义模式的三个参数（面板里调节，开局时快照给 S.custom）
+  const CUSTOM = { size:1, layout:'grid', duration:3.5 };
+
+  // ============ 成绩存储与排行榜 ============
+  const RANK_KEY = 'lzq_wafer_rank_v1';
+  const storageOK = (function(){
+    try{
+      localStorage.setItem('__wq_probe__', '1');
+      localStorage.removeItem('__wq_probe__');
+      return true;
+    }catch(e){ return false; }
+  })();
+  const memStore = {};
+
+  function readLocalRank(){
+    if(storageOK){
+      try{
+        const raw = localStorage.getItem(RANK_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if(Array.isArray(arr)) return arr.slice();
+      }catch(e){}
+    }
+    return memStore[RANK_KEY] ? memStore[RANK_KEY].slice() : [];
+  }
+  function writeLocalRank(arr){
+    memStore[RANK_KEY] = arr.slice();
+    if(!storageOK) return;
+    try{ localStorage.setItem(RANK_KEY, JSON.stringify(arr)); }catch(e){}
+  }
+
+  // 同名去重：分数高优先，同分取用时短
+  function keepBest(list){
+    const map = Object.create(null), order = [];
+    list.forEach(function(it){
+      const k = String(it.name || '').trim();
+      if(!k) return;
+      const cur = map[k];
+      if(!cur){ map[k] = it; order.push(k); return; }
+      if(it.score > cur.score || (it.score === cur.score && it.ms < cur.ms)) map[k] = it;
+    });
+    return order.map(function(k){ return map[k]; });
+  }
+  // 排序：分数降序 -> 用时升序
+  function sortRank(list){
+    return list.slice().sort(function(a,b){
+      return (b.score - a.score) || (a.ms - b.ms) || (a.at - b.at || 0);
+    });
+  }
+  // 合并板块：分数与用时都相同 -> 同一个板块
+  function groupRank(list){
+    const groups = [];
+    list.forEach(function(it){
+      const last = groups[groups.length - 1];
+      if(last && last.score === it.score && last.ms === it.ms) last.names.push(it.name);
+      else groups.push({ score: it.score, ms: it.ms, names: [it.name] });
+    });
+    return groups;
+  }
+
+  function fmtMs(ms){
+    const t = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(t / 60), s = t % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  // 评级：优(绿) / 良(黄) / 差(红)
+  function gradeKey(score){
+    return score >= 400 ? 'you' : score >= 150 ? 'liang' : 'cha';
+  }
+  function gradeLabel(key){
+    return key === 'you' ? '优' : key === 'liang' ? '良' : '差';
+  }
+  function gradeColor(key){
+    return key === 'you' ? '#3fe0c8' : key === 'liang' ? '#ffb347' : '#ff5f6d';
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  // ---------- Supabase（和主页的华容道同一套云） ----------
+  const SB_URL = 'https://qcxxgnrotsbykmmrcvjw.supabase.co';
+  const SB_KEY = 'sb_publishable_Rzra0g7h2sBN1E0PmdFV3A_pImKAtNL';
+  const SB_TABLE = 'wafer_records';
+  let rankCache = null, rankSig = '', pollTimer = null;
+
+  function sbReq(method, path, body){
+    if(typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+    const headers = { apikey: SB_KEY };
+    const opts = { method: method, headers: headers };
+    if(body){
+      headers['Content-Type'] = 'application/json';
+      headers['Prefer'] = 'return=minimal';
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(SB_URL + path, opts).then(function(res){
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res;
+    });
+  }
+  function loadRemoteRank(){
+    return sbReq('GET', '/rest/v1/' + SB_TABLE + '?select=name,score,ms,created_at&order=created_at.asc')
+      .then(function(res){ return res.json(); })
+      .then(function(rows){
+        rankCache = rows.map(function(r){
+          return { name: r.name, score: r.score | 0, ms: r.ms | 0, at: Date.parse(r.created_at) || 0 };
+        });
+        const sig = JSON.stringify(rows);
+        if(sig !== rankSig){ rankSig = sig; renderRank(); }
+      })
+      .catch(function(){ /* 云端不可用：继续用本地 */ });
+  }
+  function pushRecord(rec){
+    const local = readLocalRank();
+    local.push(rec);
+    writeLocalRank(local);
+    renderRank();
+    sbReq('POST', '/rest/v1/' + SB_TABLE, { name: rec.name, score: rec.score, ms: rec.ms })
+      .then(loadRemoteRank)
+      .catch(function(){ /* 写失败就留在本地，下次再说 */ });
+  }
+  function allRecords(){
+    return keepBest((rankCache ? rankCache : []).concat(readLocalRank()));
+  }
+  function renderRank(){
+    const list = sortRank(allRecords());
+    const groups = groupRank(list);
+    const board = $('rankBoard');
+    let html = '';
+    groups.forEach(function(g, i){
+      const gk = gradeKey(g.score);
+      const names = g.names.map(function(n){
+        return '<div class="rank-name' + (n === activeName ? ' me' : '') + '">' + esc(n) + '</div>';
+      }).join('');
+      html += '<div class="rank-card g-' + gk + '">'
+            +   '<div class="rank-top">'
+            +     '<span class="rank-no">#' + (i + 1) + '</span>'
+            +     '<span class="rank-score">' + g.score + '</span>'
+            +     '<span class="rank-tag">' + gradeLabel(gk) + '</span>'
+            +     '<span class="rank-time">' + fmtMs(g.ms) + '</span>'
+            +   '</div>'
+            +   '<div class="rank-names">' + names + '</div>'
+            + '</div>';
+    });
+    board.innerHTML = html;
+    $('rankEmpty').hidden = groups.length > 0;
+    $('rankCount').textContent = list.length ? list.length + ' 位' : '';
+  }
+  $('bestScore').textContent = best;
+
+  // ============ 场景切换 ============
+  const screens = ['scrMenu','scrTrain','scrOver','scrHelp','scrCustom','scrPause'];
+  function show(id){
+    screens.forEach(s=>$(s).classList.toggle('on', s===id));
+  }
+  function hideAll(){ screens.forEach(s=>$(s).classList.remove('on')); }
+
+  // ============ 芯片生成 ============
+  const DEFECTS = ['chipped','crack','stain','tint'];
+
+  function roundRect(g,x,y,w,h,r){
+    g.beginPath();
+    g.moveTo(x+r,y);
+    g.arcTo(x+w,y,x+w,y+h,r);
+    g.arcTo(x+w,y+h,x,y+h,r);
+    g.arcTo(x,y+h,x,y,r);
+    g.arcTo(x,y,x+w,y,r);
+    g.closePath();
+  }
+
+  function heartPath(g, cx, cy, s){
+    g.beginPath();
+    g.moveTo(cx, cy + s*0.78);
+    g.bezierCurveTo(cx - s*1.28, cy - s*0.18, cx - s*0.64, cy - s*1.18, cx, cy - s*0.42);
+    g.bezierCurveTo(cx + s*0.64, cy - s*1.18, cx + s*1.28, cy - s*0.18, cx, cy + s*0.78);
+    g.closePath();
+  }
+
+  function buildBatch(){
+    const n = S.level<=2 ? 1 : S.level<=5 ? (Math.random()<.5?1:2) : S.level<=8 ? randInt(2,3) : randInt(2,4);
+    // 自定义模式：一字型 = 5 颗一行，九宫格/随机 = 9 颗
+    let count = S.level<=3 ? 5 : 9;
+    if(S.mode === 'custom') count = (S.custom.layout === 'line') ? 5 : 9;
+    const idx = [];
+    for(let i=0;i<count;i++) idx.push(i);
+    const bad = new Set();
+    while(bad.size<n) bad.add(pick(idx));
+
+    S.dies = [];
+    const cx = 480, cy = 322, gap = 128;
+    const baseSize = count===9 ? 96 : 80;
+
+    let size, scatter, dur, dotMode = false;
+    if(S.mode === 'custom'){
+      // 自定义模式：三个参数全由玩家决定
+      size = Math.round(baseSize * S.custom.size);
+      scatter = S.custom.layout === 'scatter';
+      dur = S.custom.duration;
+    }else{
+      if(S.shrinkLevel >= 3){
+        // 第 4 次训练后：晶片只剩中心圆点
+        dotMode = true;
+        size = 40;
+      }else{
+        const shrinkScale = [1, 0.78, 0.64][S.shrinkLevel] || 1;
+        size = Math.round(baseSize * shrinkScale);
+      }
+      scatter = S.scatter;
+      dur = Math.max(1.55, 4.2 - S.level*0.17);
+    }
+
+    const spots = scatter ? scatterSpots(count, size, cx, cy, 252) : gridSpots(count, cx, cy, gap);
+    spots.forEach((pos, idx) => {
+      const isBad = bad.has(idx);
+      S.dies.push({
+        x: pos.x, y: pos.y, size, dot: dotMode,
+        bad: isBad,
+        defect: isBad ? pick(DEFECTS) : null,
+        state: isBad? 'idle':'ok',   // idle/ok/checked/escaped/wrong
+        phase: Math.random()*Math.PI*2,
+        born: S.time
+      });
+    });
+    S.batchDur = dur;
+    S.batchT = 0;
+    S.batchDone = false;
+  }
+
+  function gridSpots(count, cx, cy, gap){
+    const cols = count===9 ? 3 : 5;
+    const rows = Math.ceil(count/cols);
+    const out = [];
+    for(let r=0;r<rows;r++){
+      const inRow = Math.min(cols, count - r*cols);
+      for(let c=0;c<inRow;c++){
+        out.push({ x: cx + (c - (inRow-1)/2)*gap, y: cy + (r - (rows-1)/2)*gap });
+      }
+    }
+    return out;
+  }
+
+  // 第 2 次训练后：芯片随机散落在圆盘内（互不重叠）
+  function scatterSpots(count, size, cx, cy, R){
+    const out = [];
+    let guard = 0;
+    while(out.length < count && guard < 900){
+      guard++;
+      const a = Math.random()*Math.PI*2;
+      const rr = Math.sqrt(Math.random()) * (R - size*0.85);
+      const x = cx + Math.cos(a)*rr;
+      const y = cy + Math.sin(a)*rr;
+      if(out.every(p => Math.hypot(p.x-x, p.y-y) > size*1.22)) out.push({ x, y });
+    }
+    while(out.length < count){          // 极端情况兜底
+      const i = out.length;
+      out.push({ x: cx + Math.cos(i*2.4)*size, y: cy + Math.sin(i*2.4)*size });
+    }
+    return out;
+  }
+
+  // ============ 绘制 ============
+  function drawBg(){
+    const g = ctx.createRadialGradient(480,300,60, 480,340,720);
+    g.addColorStop(0,'#0d1c26'); g.addColorStop(1,'#05080d');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    // 背景细网格
+    ctx.save();
+    ctx.strokeStyle='rgba(63,224,200,.045)'; ctx.lineWidth=1;
+    for(let x=0;x<=W;x+=48){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let y=0;y<=H;y+=48){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawWafer(){
+    const cx=480, cy=322, R=252;
+    ctx.save();
+    // 圆盘
+    const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, R);
+    g.addColorStop(0,'rgba(28,62,76,.55)');
+    g.addColorStop(.72,'rgba(18,40,52,.42)');
+    g.addColorStop(1,'rgba(12,26,34,.12)');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+
+    // 边缘刻度
+    ctx.strokeStyle='rgba(63,224,200,.16)'; ctx.lineWidth=1;
+    for(let a=0;a<Math.PI*2;a+=Math.PI/36){
+      const r1=R-2, r2=R-(a*180/Math.PI%30===0?12:6);
+      ctx.beginPath();
+      ctx.moveTo(cx+Math.cos(a)*r1, cy+Math.sin(a)*r1);
+      ctx.lineTo(cx+Math.cos(a)*r2, cy+Math.sin(a)*r2);
+      ctx.stroke();
+    }
+    // 同心环
+    [R, R*.82, R*.62].forEach(r=>{
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.strokeStyle='rgba(63,224,200,.10)'; ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // 第 4 次训练后：芯片只剩中心圆点，靠"缺口/暗心"分辨次品
+  function drawDotDie(d){
+    const r = d.size * 0.42;
+    const checked = d.state === 'checked';
+    const bad = d.bad && !checked;
+    const col = checked ? '#3fe0c8' : bad ? '#ff8a4c' : '#3fe0c8';
+
+    ctx.save();
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 20;
+    ctx.beginPath();
+    if(bad) ctx.arc(0, 0, r, 0.55, Math.PI * 2 + 0.15);   // 留一个缺口
+    else ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = checked ? 'rgba(63,224,200,.35)' : (bad ? 'rgba(255,138,76,.92)' : 'rgba(47,208,192,.92)');
+    ctx.fill();
+    ctx.restore();
+
+    // 中心：良品亮、次品暗
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+    ctx.fillStyle = bad ? 'rgba(40,12,8,.9)' : 'rgba(255,255,255,.72)';
+    ctx.fill();
+
+    if(checked){
+      ctx.strokeStyle = '#3fe0c8';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-8, 0); ctx.lineTo(-2, 7); ctx.lineTo(9, -8);
+      ctx.stroke();
+    }
+  }
+
+  function drawDie(d){
+    const {x,y,size} = d;
+    const half = size/2;
+    ctx.save();
+    ctx.translate(x,y);
+
+    if(d.dot){
+      drawDotDie(d);
+      ctx.restore();
+      return;
+    }
+
+    const tint = d.defect==='tint';
+    const base = tint ? '#3a3320' : '#12303a';
+    const edge = d.state==='checked' ? 'rgba(63,224,200,.95)'
+               : d.state==='wrong' ? 'rgba(255,95,109,.95)'
+               : tint ? 'rgba(255,179,71,.75)' : 'rgba(63,224,200,.42)';
+
+    // 底座阴影
+    ctx.shadowColor = d.state==='checked' ? 'rgba(63,224,200,.55)' : 'rgba(0,0,0,.5)';
+    ctx.shadowBlur = d.state==='checked' ? 22 : 12;
+    ctx.shadowOffsetY = 4;
+    roundRect(ctx,-half,-half,size,size,10);
+    ctx.fillStyle = base; ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    // 描边
+    roundRect(ctx,-half,-half,size,size,10);
+    ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke();
+
+    // 电路纹理
+    ctx.save();
+    roundRect(ctx,-half,-half,size,size,10); ctx.clip();
+    ctx.strokeStyle = tint ? 'rgba(255,179,71,.16)' : 'rgba(63,224,200,.15)';
+    ctx.lineWidth = 1;
+    for(let i=-half+10;i<half;i+=11){
+      ctx.beginPath(); ctx.moveTo(-half,i); ctx.lineTo(half,i); ctx.stroke();
+    }
+    for(let i=-half+16;i<half;i+=22){
+      ctx.beginPath(); ctx.moveTo(i,-half); ctx.lineTo(i,half); ctx.stroke();
+    }
+    // 中心焊点
+    ctx.beginPath(); ctx.arc(0,0,size*0.16,0,Math.PI*2);
+    ctx.fillStyle = tint ? 'rgba(255,179,71,.35)' : 'rgba(63,224,200,.32)'; ctx.fill();
+    ctx.restore();
+
+    // ===== 缺陷 =====
+    if(d.state!=='checked'){
+      if(d.defect==='chipped'){
+        ctx.beginPath();
+        ctx.moveTo(half, -half*0.55);
+        ctx.lineTo(half*0.42, -half*0.55);
+        ctx.lineTo(half, -half*0.05);
+        ctx.closePath();
+        ctx.fillStyle='#05080d'; ctx.fill();
+        ctx.strokeStyle='rgba(255,95,109,.8)'; ctx.stroke();
+      }
+      if(d.defect==='crack'){
+        ctx.beginPath();
+        ctx.moveTo(-half*0.7, -half*0.2);
+        ctx.lineTo(-half*0.2, -half*0.05);
+        ctx.lineTo(-half*0.05, half*0.35);
+        ctx.lineTo(half*0.5, half*0.6);
+        ctx.strokeStyle='rgba(230,245,255,.85)'; ctx.lineWidth=1.6; ctx.stroke();
+      }
+      if(d.defect==='stain'){
+        const g2 = ctx.createRadialGradient(half*0.18,half*0.1,1, half*0.18,half*0.1,size*0.34);
+        g2.addColorStop(0,'rgba(0,0,0,.85)');
+        g2.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.beginPath(); ctx.arc(half*0.18,half*0.1,size*0.34,0,Math.PI*2);
+        ctx.fillStyle=g2; ctx.fill();
+      }
+    }
+
+    // 点中后的勾 / 叉
+    if(d.state==='checked'){
+      ctx.strokeStyle='rgba(63,224,200,.95)'; ctx.lineWidth=3.5; ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(-10,0); ctx.lineTo(-2,9); ctx.lineTo(12,-10);
+      ctx.stroke();
+      roundRect(ctx,-half,-half,size,size,10);
+      ctx.fillStyle='rgba(63,224,200,.10)'; ctx.fill();
+    }
+    if(d.state==='wrong'){
+      ctx.strokeStyle='rgba(255,95,109,.9)'; ctx.lineWidth=3.5; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-9,-9); ctx.lineTo(9,9); ctx.moveTo(9,-9); ctx.lineTo(-9,9); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHUD(){
+    ctx.save();
+    ctx.font='600 15px "Microsoft YaHei",sans-serif';
+    ctx.textBaseline='middle';
+
+    // 关卡
+    ctx.fillStyle='rgba(223,234,242,.55)';
+    ctx.fillText('SHIFT', 34, 40);
+    ctx.fillStyle='#3fe0c8';
+    ctx.font='700 30px "Microsoft YaHei",sans-serif';
+    ctx.fillText(String(S.level).padStart(2,'0'), 34, 70);
+
+    // 分数
+    ctx.font='600 13px "Microsoft YaHei",sans-serif';
+    ctx.fillStyle='rgba(223,234,242,.5)';
+    ctx.textAlign='center';
+    ctx.fillText('SCORE', 480, 34);
+    ctx.font='700 40px "Microsoft YaHei",sans-serif';
+    ctx.fillStyle='#dfeaf2';
+    ctx.fillText(String(S.score), 480, 70);
+
+    // 中心连击
+    if(S.centerStreak>0){
+      ctx.font='700 15px "Microsoft YaHei",sans-serif';
+      ctx.fillStyle='#ffb347';
+      ctx.fillText('中心连击 '+S.centerStreak+'　下一击 +'+(S.centerStreak+2)+'　本组结束 +'+S.centerStreak, 480, 104);
+    }
+
+    // 产线状态标签
+    ctx.textAlign='left';
+    ctx.font='600 12px "Microsoft YaHei",sans-serif';
+    let tagY = 96;
+    if(S.shrinkLevel > 0){
+      ctx.fillStyle='#ffb347';
+      ctx.fillText('● 芯片缩小' + (S.shrinkLevel > 1 ? ' ×2' : ''), 34, tagY);
+      tagY += 20;
+    }
+    if(S.scatter){
+      ctx.fillStyle='#9d7bff';
+      ctx.fillText('● 随机摆放', 34, tagY);
+    }
+
+    // 生命：红色心形
+    ctx.textAlign='right';
+    for(let i=0;i<S.maxLives;i++){
+      const x = W-40-i*34, y=44;
+      heartPath(ctx, x, y, 10);
+      if(i < S.lives){
+        ctx.save();
+        ctx.shadowColor='rgba(255,95,109,.75)';
+        ctx.shadowBlur=16;
+        ctx.fillStyle='#ff5f6d';
+        ctx.fill();
+        ctx.restore();
+      }else{
+        ctx.strokeStyle='rgba(255,95,109,.3)';
+        ctx.lineWidth=1.6;
+        ctx.stroke();
+      }
+    }
+
+    // 本局用时 mm:ss
+    ctx.textAlign='right';
+    ctx.font='600 14px "Microsoft YaHei",sans-serif';
+    ctx.fillStyle='rgba(223,234,242,.6)';
+    ctx.fillText('用时 ' + S.clockText, W-40, 76);
+
+    // 批次进度
+    const pw = 420, px = (W-pw)/2, py = H-56;
+    ctx.textAlign='center';
+    ctx.font='600 12px "Microsoft YaHei",sans-serif';
+    ctx.fillStyle='rgba(223,234,242,.45)';
+    ctx.fillText('本关批次 '+S.batch+' / '+S.batchesPerLevel, W/2, py-16);
+
+    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+pw,py);
+    ctx.strokeStyle='rgba(223,234,242,.14)'; ctx.lineWidth=6; ctx.lineCap='round'; ctx.stroke();
+    const prog = clamp(S.batch/S.batchesPerLevel,0,1);
+    if(prog>0){
+      ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+pw*prog,py);
+      ctx.strokeStyle='#3fe0c8'; ctx.stroke();
+    }
+
+    // 本批倒计时：满条逐渐变短，绿(>2/3) -> 黄(1/3) -> 红(<1/3)
+    const remain = clamp(1 - S.batchT/S.batchDur, 0, 1);
+    const bw = 440, bh = 9, bx = (W-bw)/2, by = H-92;
+    // 轨道
+    roundRect(ctx, bx, by, bw, bh, bh/2);
+    ctx.fillStyle = 'rgba(223,234,242,.10)';
+    ctx.fill();
+    // 剩余部分（从左侧开始缩短）
+    const col = remain > 2/3 ? '#3fe0c8' : remain > 1/3 ? '#ffb347' : '#ff5f6d';
+    const wRemain = Math.max(0, bw * remain);
+    if(wRemain > 1){
+      ctx.save();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 16;
+      roundRect(ctx, bx, by, wRemain, bh, bh/2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.restore();
+    }
+    // 剩余秒数
+    ctx.font = '600 11px "Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = col;
+    ctx.globalAlpha = .9;
+    ctx.fillText((S.batchDur - S.batchT > 0 ? (S.batchDur - S.batchT).toFixed(1) : '0.0') + 's', bx + bw + 6, by + bh/2 + 4);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawReadyCover(){
+    ctx.save();
+    ctx.fillStyle = 'rgba(4,8,12,.74)';
+    ctx.fillRect(0,0,W,H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#dfeaf2';
+    ctx.font = '700 36px "Microsoft YaHei",sans-serif';
+    ctx.fillText('点击画布开工', W/2, 296);
+    ctx.font = '500 16px "Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(223,234,242,.62)';
+    ctx.fillText('计时从这一下开始，5 颗心用完本班结束', W/2, 338);
+    ctx.fillStyle = 'rgba(255,179,71,.85)';
+    ctx.font = '600 13px "Microsoft YaHei",sans-serif';
+    ctx.fillText('当前玩家：' + (activeName || '无名氏'), W/2, 378);
+    ctx.restore();
+  }
+
+  function drawFloats(dt){
+    for(let i=S.floats.length-1;i>=0;i--){
+      const f=S.floats[i];
+      f.t += dt; f.y -= 46*dt;
+      const a = clamp(1 - f.t/0.85, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = '700 '+(f.big?28:20)+'px "Microsoft YaHei",sans-serif';
+      ctx.textAlign='center';
+      ctx.fillStyle = f.color;
+      ctx.shadowColor = f.color; ctx.shadowBlur = 16;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+      if(f.t>0.85) S.floats.splice(i,1);
+    }
+  }
+
+  // ============ 主循环 ============
+  let last = performance.now();
+  function loop(now){
+    const dt = Math.min((now-last)/1000, 0.05);
+    last = now;
+    S.time += dt;
+
+    // 单帧异常不能让主循环停摆（否则整个游戏卡死）
+    try{
+      if(S.scene === 'play') updatePlay(dt);
+      // 计时器每 200ms 刷一次（mm:ss）
+      if(S.scene === 'play' && !S.paused && now - S.lastClock > 200){
+        S.lastClock = now;
+        S.clockText = fmtMs(playElapsed());
+      }
+      render(dt);
+    }catch(err){
+      console.error('frame error:', err);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function updatePlay(dt){
+    if(S.paused) return;
+    // 点完一批后的短暂停顿，让玩家看清勾选
+    if(S.pending > 0){
+      S.pending -= dt;
+      if(S.pending <= 0){ S.pending = 0; finishBatch(); }
+      return;
+    }
+    if(S.interT > 0){
+      S.interT -= dt;
+      if(S.interT <= 0) nextBatch();
+      return;
+    }
+    if(S.batchDone) return;
+
+    S.batchT += dt;
+    if(S.batchT >= S.batchDur){
+      // 超时：漏检
+      let missed = 0;
+      S.dies.forEach(d=>{ if(d.bad && d.state==='idle'){ d.state='escaped'; missed++; } });
+      if(missed>0){
+        S.lives -= Math.min(missed,2);
+        S.centerStreak = 0;
+        S.shake = 0.4;
+        soundBad();
+        addFloat(480, 330, '漏检 -'+Math.min(missed,2)+'♥', '#ff5f6d', true);
+        if(S.lives<=0){ endGame(); return; }
+      }
+      finishBatch();
+    }
+  }
+
+  function finishBatch(){
+    S.batchDone = true;
+    S.batch++;
+    if(S.batch >= S.batchesPerLevel){
+      // 一组（一关）结束：按当前连击次数 N 加分，替代原来的固定 60 分
+      if(S.centerStreak > 0){
+        S.score += S.centerStreak;
+        addFloat(480, 240, '本组连击 +'+S.centerStreak, '#3fe0c8', true);
+      }
+      S.level++;
+      S.batch = 0;
+      Sound.level();
+      if(S.mode === 'classic' && (S.level-1) % 5 === 0){
+        // 进入训练关（仅经典模式）
+        S.scene = 'train';
+        startTraining();
+        return;
+      }
+    }
+    S.interT = 0.45;
+  }
+
+  function nextBatch(){
+    buildBatch();
+  }
+
+  function addFloat(x,y,text,color,big){
+    S.floats.push({x,y,text,color:color||'#3fe0c8',big:!!big,t:0});
+  }
+
+  function soundBad(){ Sound.bad(); }
+
+  function render(dt){
+    ctx.save();
+    if(S.shake>0){
+      S.shake = Math.max(0, S.shake - dt*2.2);
+      const s = S.shake*10;
+      ctx.translate(rand(-s,s), rand(-s,s));
+    }
+    drawBg();
+    if(S.scene==='play' || S.scene==='over' || S.scene==='ready'){
+      drawWafer();
+      S.dies.forEach(drawDie);
+      drawHUD();
+      drawFloats(dt);
+    }
+    if(S.scene==='ready') drawReadyCover();
+    // 顶部渐隐
+    const vg = ctx.createLinearGradient(0,0,0,140);
+    vg.addColorStop(0,'rgba(4,8,12,.85)'); vg.addColorStop(1,'rgba(4,8,12,0)');
+    ctx.fillStyle=vg; ctx.fillRect(0,0,W,140);
+    ctx.restore();
+  }
+
+  // ============ 交互：点击芯片 ============
+  function canvasPoint(e){
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * W;
+    const y = (e.clientY - r.top) / r.height * H;
+    return {x,y};
+  }
+
+  cv.addEventListener('pointerdown', e=>{
+    // 待命状态：点一下就开工（计时从这里开始）
+    if(S.scene === 'ready'){
+      e.preventDefault();
+      beginPlay();
+      return;
+    }
+    if(S.scene!=='play' || S.batchDone || S.interT>0 || S.paused) return;
+    e.preventDefault();
+    const p = canvasPoint(e);
+    let hit = null;
+    for(const d of S.dies){
+      if(Math.abs(p.x-d.x) <= d.size/2 && Math.abs(p.y-d.y) <= d.size/2){ hit = d; break; }
+    }
+    if(!hit) return;
+
+    // 是否点中芯片正中的焊点（圆点模式只要点中就计连击）
+    const dist = Math.hypot(p.x - hit.x, p.y - hit.y);
+    const onCenter = hit.dot ? true : (dist <= hit.size * 0.17);
+
+    if(hit.bad && hit.state==='idle'){
+      hit.state='checked';
+      let gain, text;
+      if(onCenter){
+        // 连续点中心：第 n 次得 n+1 分（2、3、4、5…）
+        S.centerStreak++;
+        S.maxStreak = Math.max(S.maxStreak, S.centerStreak);
+        const n = S.centerStreak;
+        gain = n + 1;
+        text = '+' + gain + '（连击 ' + n + '）';
+      }else{
+        // 点到边缘：1 分，中心连击中断
+        S.centerStreak = 0;
+        gain = 1;
+        text = '+1';
+      }
+      S.score += gain;
+      Sound.good();
+      addFloat(hit.x, hit.y-22, text, onCenter ? '#ffb347' : '#3fe0c8', onCenter && S.centerStreak >= 3);
+      // 全部点完则延迟结算
+      if(S.dies.every(d=> !d.bad || d.state==='checked')){
+        S.batchDone = true;
+        S.pending = 0.28;
+      }
+    } else if(!hit.bad && hit.state==='ok'){
+      hit.state='wrong';
+      S.lives--;
+      S.centerStreak = 0;
+      S.shake = 0.5;
+      Sound.bad();
+      addFloat(hit.x, hit.y-20, '-1 ♥', '#ff5f6d');
+      setTimeout(()=>{ if(hit.state==='wrong') hit.state='ok'; }, 420);
+      if(S.lives<=0) endGame();
+    }
+  }, {passive:false});
+
+  // ============ 开始 / 结束 ============
+  function startGame(mode){
+    const nm = currentName();
+    if(!nm){
+      nameInput.classList.add('need-name');
+      nameInput.focus();
+      return;
+    }
+    activeName = nm;
+    S.mode = (mode === 'custom') ? 'custom' : 'classic';
+    S.custom = { size: CUSTOM.size, layout: CUSTOM.layout, duration: CUSTOM.duration };
+    S.paused = false;
+    S.scene = 'ready';          // 待命：点一下画布才开始计时
+    S.level=1; S.score=0; S.lives=S.maxLives;
+    S.centerStreak=0; S.maxStreak=0;
+    S.shrinkLevel=0; S.scatter=false; S.trainCount=0;
+    S.batch=0; S.interT=0; S.pending=0; S.floats=[]; S.shake=0;
+    S.startedAt=0; S.pausedAccum=0; S.pauseAt=0; S.clockText='00:00'; S.lastClock=0;
+    $('btnPause').style.display = 'none';
+    hideAll();
+    buildBatch();
+    Sound.ensure();
+  }
+
+  // 第一下点击才开始计时
+  function beginPlay(){
+    S.scene = 'play';
+    S.startedAt = Date.now();
+    S.pausedAccum = 0;
+    S.pauseAt = 0;
+    S.batchT = 0;
+    S.lastClock = 0;
+    $('btnPause').style.display = '';
+  }
+
+  function playElapsed(){
+    if(!S.startedAt) return 0;
+    const now = (S.paused && S.pauseAt) ? S.pauseAt : Date.now();
+    return Math.max(0, now - S.startedAt - S.pausedAccum);
+  }
+
+  function endGame(){
+    S.scene='over';
+    S.paused = false;
+    $('btnPause').style.display = 'none';
+
+    const ms = playElapsed();
+    if(S.score > best){
+      best = S.score;
+      try{ localStorage.setItem(BEST_KEY, String(best)); }catch(e){}
+      $('bestScore').textContent = best;
+    }
+
+    const gk = gradeKey(S.score);
+    $('overName').textContent = activeName || '无名氏';
+    $('overScore').textContent = S.score;
+    $('overTime').textContent = fmtMs(ms);
+    $('overGrade').textContent = gradeLabel(gk);
+    $('overGrade').style.color = gradeColor(gk);
+    $('overLevel').textContent = S.level;
+    $('overCombo').textContent = S.maxStreak;
+    $('overComment').textContent =
+      gk === 'you' ? '这一班几乎没有次品能溜过去，手稳得可以带徒弟了。'
+      : gk === 'liang' ? '节拍跟上了，几次失误都出在手快过眼的时候。'
+      : '先别追速度，记住次品的四个特征：缺角、裂纹、污点、色差。';
+
+    pushRecord({ name: activeName || '无名氏', score: S.score, ms: ms, at: Date.now() });
+
+    // 立刻算一下名次，让玩家知道确实进榜了
+    const nm = activeName || '无名氏';
+    const list = sortRank(allRecords());
+    const idx = list.findIndex(function(r){ return r.name === nm && r.score === S.score && r.ms === ms; });
+    $('overRank').textContent = idx >= 0 ? '已上榜 · 第 ' + (idx + 1) + ' 名' : '成绩已记录';
+
+    show('scrOver');
+  }
+
+  // ============ AI：k-NN 手写识别 ============
+  const pad = $('pad');
+  const pctx = pad.getContext('2d');
+  const PAD_SIZE = 168;             // 画布显示尺寸（含内边距）
+  const NET = 28;                    // 模型输入 28×28
+  let drawing = false, hasInk = false;
+
+  // 生成 0-9 的骨架样本
+  const TEMPLATES = {
+    0: g=>{ g.beginPath(); g.ellipse(14,14,6.2,9.6,0,0,Math.PI*2); g.stroke(); },
+    1: g=>{ g.beginPath(); g.moveTo(14,4.5); g.lineTo(14,23.5); g.stroke();
+            g.beginPath(); g.moveTo(10,8); g.lineTo(14,4.5); g.stroke(); },
+    2: g=>{ g.beginPath(); g.arc(14,10,6,Math.PI*1.12,Math.PI*2.48); g.stroke();
+            g.beginPath(); g.moveTo(8.2,9.6); g.lineTo(19.2,23); g.stroke();
+            g.beginPath(); g.moveTo(7.6,23); g.lineTo(20.4,23); g.stroke(); },
+    3: g=>{ g.beginPath(); g.moveTo(9,6.5); g.bezierCurveTo(20,4,21,13.5,13.5,14); g.stroke();
+            g.beginPath(); g.moveTo(13.5,14); g.bezierCurveTo(22.5,14.5,21.5,25,8.6,21.5); g.stroke(); },
+    4: g=>{ g.beginPath(); g.moveTo(17.5,5); g.lineTo(7.8,18.5); g.lineTo(21,18.5); g.stroke();
+            g.beginPath(); g.moveTo(17.5,5); g.lineTo(17.5,23.5); g.stroke(); },
+    5: g=>{ g.beginPath(); g.moveTo(20,5.2); g.lineTo(9.6,5.2); g.lineTo(9.6,13); g.stroke();
+            g.beginPath(); g.moveTo(9.6,13); g.bezierCurveTo(22,12,22.5,25,8.8,21); g.stroke(); },
+    6: g=>{ g.beginPath(); g.moveTo(18,4.5); g.bezierCurveTo(7,8.5,7.5,24.5,14,25); g.stroke();
+            g.beginPath(); g.arc(14,18,6.4,0,Math.PI*2); g.stroke(); },
+    7: g=>{ g.beginPath(); g.moveTo(7.8,5.2); g.lineTo(20.2,5.2); g.lineTo(11.8,23.8); g.stroke(); },
+    8: g=>{ g.beginPath(); g.arc(14,9.4,4.4,0,Math.PI*2); g.stroke();
+            g.beginPath(); g.arc(14,18.3,6.1,0,Math.PI*2); g.stroke(); },
+    9: g=>{ g.beginPath(); g.arc(14,9.6,5.4,0,Math.PI*2); g.stroke();
+            g.beginPath(); g.moveTo(19.4,9.6); g.lineTo(19.4,19); g.bezierCurveTo(19.4,25.4,12,25,11.2,22); g.stroke(); }
+  };
+
+  function renderTemplate(digit, jitter){
+    const c = document.createElement('canvas'); c.width=NET; c.height=NET;
+    const g = c.getContext('2d');
+    g.fillStyle='#000'; g.fillRect(0,0,NET,NET);
+    g.strokeStyle='#fff'; g.lineWidth = 2.2; g.lineCap='round'; g.lineJoin='round';
+    g.save();
+    const sc = 1 + (Math.random()-0.5)*0.16;
+    g.translate(14,14);
+    g.rotate((Math.random()-0.5)*0.12);
+    g.scale(sc,sc);
+    g.translate(-14 + (Math.random()-0.5)*1.6, -14 + (Math.random()-0.5)*1.6);
+    TEMPLATES[digit](g);
+    g.restore();
+    return c;
+  }
+
+  function toVec(canvas){
+    const g = canvas.getContext('2d');
+    const data = g.getImageData(0,0,NET,NET).data;
+    const v = new Float32Array(NET*NET);
+    for(let i=0;i<NET*NET;i++){
+      // 用亮度而不是 alpha：画布底色不透明，alpha 无法区分笔画与背景
+      const lum = 0.299*data[i*4] + 0.587*data[i*4+1] + 0.114*data[i*4+2];
+      v[i] = lum > 96 ? 1 : 0;
+    }
+    return normalize(v);
+  }
+
+  // 把墨迹裁到包围盒里、等比缩放并居中（类似 MNIST 的预处理），
+  // 否则同一个人写的同一个数字，大小和位置不同就认不出来
+  function normalize(v){
+    let minX = NET, maxX = -1, minY = NET, maxY = -1;
+    for(let y=0;y<NET;y++){
+      for(let x=0;x<NET;x++){
+        if(v[y*NET+x]){
+          if(x<minX) minX=x; if(x>maxX) maxX=x;
+          if(y<minY) minY=y; if(y>maxY) maxY=y;
+        }
+      }
+    }
+    if(maxX<0) return v;                       // 空图
+    const w = maxX-minX+1, h = maxY-minY+1;
+    const scale = 20/Math.max(w,h);
+    const out = new Float32Array(NET*NET);
+    const ox = (NET - w*scale)/2, oy = (NET - h*scale)/2;
+    for(let y=0;y<NET;y++){
+      for(let x=0;x<NET;x++){
+        const sx = Math.floor((x-ox)/scale) + minX;
+        const sy = Math.floor((y-oy)/scale) + minY;
+        if(sx>=0 && sx<NET && sy>=0 && sy<NET && v[sy*NET+sx]) out[y*NET+x] = 1;
+      }
+    }
+    return out;
+  }
+
+  let trainSet = [];
+  function initTrainSet(){
+    trainSet = [];
+    for(let d=0; d<=9; d++){
+      for(let k=0;k<4;k++){
+        trainSet.push({ label:d, v: toVec(renderTemplate(d, true)) });
+      }
+    }
+  }
+  initTrainSet();
+
+  function dist2(a,b){
+    let s=0;
+    for(let i=0;i<a.length;i++){ const t=a[i]-b[i]; if(t) s+=t*t; }
+    return s;
+  }
+
+  function knn(vec, k){
+    const arr = [];
+    for(const s of trainSet){
+      arr.push([dist2(vec, s.v), s.label]);
+    }
+    arr.sort((p,q)=>p[0]-q[0]);
+    const votes = new Array(10).fill(0);
+    for(let i=0;i<Math.min(k, arr.length);i++){
+      votes[arr[i][1]] += 1/(arr[i][0]+1e-3);
+    }
+    let bestLab=0, bestV=-1;
+    for(let i=0;i<10;i++){ if(votes[i]>bestV){ bestV=votes[i]; bestLab=i; } }
+    const total = votes.reduce((a,b)=>a+b,0) || 1;
+    return { label:bestLab, conf: votes[bestLab]/total };
+  }
+
+  // 训练关流程
+  function startTraining(){
+    S.trainRound = 0; S.trainBusy = false; S.roundScored = false;
+    clearPad();
+    show('scrTrain');
+    newTrainRound();
+  }
+
+  function renderPips(){
+    let html = '';
+    for(let i=0;i<5;i++){
+      html += '<i class="' + (i < S.trainRound ? 'on' : '') + '"></i>';
+    }
+    $('pips').innerHTML = html;
+  }
+
+  function newTrainRound(){
+    S.trainTarget = randInt(0,9);
+    clearPad();
+    S.roundScored = false;
+    S.canPredict = true;
+    drawing = false; lx = 0; ly = 0;
+    $('btnPredict').classList.remove('attn');
+    renderPips();
+    $('trainTask').innerHTML = '请写下数字 <b>'+S.trainTarget+'</b>　<span style="opacity:.55;font-size:.8em">（第 '+Math.min(S.trainRound+1,5)+' / 5 个）</span>';
+    $('trainFeed').textContent = '写完后点「交给模型识别」';
+    $('trainFeed').className = 'guess';
+    $('btnPredict').textContent = '交给模型识别';
+    $('btnPredict').dataset.mode = 'predict';
+    S.trainBusy = false;
+  }
+
+  function clearPad(){
+    pctx.fillStyle = '#0a141b';
+    pctx.fillRect(0,0,PAD_SIZE,PAD_SIZE);
+    // 参考线
+    pctx.strokeStyle = 'rgba(63,224,200,.07)';
+    pctx.lineWidth = 1;
+    pctx.beginPath(); pctx.moveTo(0, PAD_SIZE/2); pctx.lineTo(PAD_SIZE, PAD_SIZE/2); pctx.stroke();
+    pctx.beginPath(); pctx.moveTo(PAD_SIZE/2, 0); pctx.lineTo(PAD_SIZE/2, PAD_SIZE); pctx.stroke();
+    hasInk = false;
+  }
+
+  function padPoint(e){
+    const r = pad.getBoundingClientRect();
+    return { x:(e.clientX-r.left)/r.width*PAD_SIZE, y:(e.clientY-r.top)/r.height*PAD_SIZE };
+  }
+
+  let lx=0, ly=0;
+  pad.addEventListener('pointerdown', e=>{
+    e.preventDefault(); pad.setPointerCapture(e.pointerId);
+    drawing = true;
+    const p = padPoint(e); lx=p.x; ly=p.y;
+    drawStroke(lx,ly,lx,ly);
+  });
+  pad.addEventListener('pointermove', e=>{
+    if(!drawing) return;
+    e.preventDefault();
+    const p = padPoint(e);
+    drawStroke(lx,ly,p.x,p.y);
+    lx=p.x; ly=p.y;
+  });
+  pad.addEventListener('pointerup', ()=>{ drawing=false; });
+  pad.addEventListener('pointercancel', ()=>{ drawing=false; });
+
+  function drawStroke(x1,y1,x2,y2){
+    hasInk = true;
+    pctx.strokeStyle = '#e9fbff';
+    pctx.lineWidth = 13;
+    pctx.lineCap = 'round';
+    pctx.lineJoin = 'round';
+    pctx.beginPath(); pctx.moveTo(x1,y1); pctx.lineTo(x2,y2); pctx.stroke();
+  }
+
+  function padToNet(){
+    const c = document.createElement('canvas'); c.width=NET; c.height=NET;
+    const g = c.getContext('2d');
+    g.fillStyle='#000'; g.fillRect(0,0,NET,NET);
+    g.drawImage(pad, 0,0, PAD_SIZE, PAD_SIZE, 0,0, NET, NET);
+    return c;
+  }
+
+  $('btnClear').onclick = ()=>{
+    clearPad();
+    drawing = false;
+    lx = 0; ly = 0;
+    // 已经提交过本题（按钮变成「下一个数字」）：清空后要能重新提交识别
+    if(S.canPredict) return;
+    S.canPredict = true;
+    $('btnPredict').textContent = '交给模型识别';
+    $('btnPredict').classList.remove('attn');
+    $('btnPredict').dataset.mode = 'predict';
+    $('trainFeed').textContent = '已清空，重新写一个再点识别（本题分数按第一次算）';
+    $('trainFeed').className = 'guess';
+  };
+
+  // 按钮行为只看 canPredict 与 trainRound：
+  //   可识别 -> 识别；不可识别且未满 5 个 -> 换下一个；满 5 个 -> 完成
+  $('btnPredict').onclick = function(){
+    if(S.trainRound >= 5 && !S.canPredict){
+      const acc = S.recent.length ? Math.round(100*S.recent.filter(Boolean).length/S.recent.length) : 0;
+      S.score += 100;
+      // 每次训练完，产线升级一次，之后一直维持
+      S.trainCount++;
+      if(S.trainCount === 1) S.shrinkLevel = 1;
+      if(S.trainCount === 2) S.scatter = true;
+      if(S.trainCount === 3) S.shrinkLevel = 2;
+      if(S.trainCount >= 4) S.shrinkLevel = 3;
+      hideAll();
+      S.scene = 'play';
+      S.pending = 0;
+      S.batchDone = false;
+      S.interT = 0;
+      this.classList.remove('attn');
+      buildBatch();
+      addFloat(480, 300, '训练完成 +100　准确率 '+acc+'%', '#9d7bff', true);
+      if(S.trainCount === 1) addFloat(480, 356, '产线升级：芯片缩小', '#ffb347', true);
+      if(S.trainCount === 2) addFloat(480, 356, '产线升级：晶圆随机摆放', '#ffb347', true);
+      if(S.trainCount === 3) addFloat(480, 356, '产线升级：芯片再次缩小', '#ffb347', true);
+      if(S.trainCount >= 4) addFloat(480, 356, '终极升级：只剩中心焊点', '#ffb347', true);
+      return;
+    }
+
+    if(!S.canPredict){ newTrainRound(); return; }
+
+    if(!hasInk){ $('trainFeed').textContent = '画布是空的，先写一个数字吧'; $('trainFeed').className='guess bad'; return; }
+
+    const vec = toVec(padToNet());
+    const res = knn(vec, 3);
+    const target = S.trainTarget;
+    const correct = (res.label === target);
+
+    // 本题第一次识别才计分、才推进进度；清空重写后的重认只更新提示
+    if(!S.roundScored){
+      S.roundScored = true;
+      S.trainRound++;
+      S.recent.push(correct);
+      if(S.recent.length>20) S.recent.shift();
+      if(correct){
+        S.score += 20;
+      }else{
+        // 在线学习：把这次真实笔迹以正确标签加入训练集
+        trainSet.push({ label: target, v: vec });
+        if(trainSet.length>320) trainSet.shift();
+      }
+      renderPips();
+    }
+    S.canPredict = false;
+    drawing = false;
+
+    if(correct){
+      Sound.good();
+      $('trainFeed').className = 'guess ok';
+      $('trainFeed').innerHTML = '模型认对了：<b>'+res.label+'</b>　置信度 '+Math.round(res.conf*100)+'%　✓';
+    }else{
+      Sound.bad();
+      $('trainFeed').className = 'guess bad';
+      $('trainFeed').innerHTML = '模型认成了 <b>'+res.label+'</b>，实际是 <b>'+target+'</b>。已把这一笔加入训练集，下次它会记住。';
+    }
+
+    if(S.trainRound >= 5){
+      this.textContent = '完成训练，回到产线';
+    }else{
+      this.textContent = '下一个数字 →';
+    }
+    this.classList.add('attn');
+    this.dataset.mode = S.trainRound >= 5 ? 'finish' : 'next';
+  };
+
+  // ---- 暂停 ----
+  function pauseGame(){
+    if(S.scene !== 'play' || S.paused) return;
+    S.paused = true;
+    S.pauseAt = Date.now();
+    show('scrPause');
+    $('btnPause').style.display = 'none';
+  }
+  function resumeGame(){
+    if(S.paused && S.pauseAt){
+      S.pausedAccum += Date.now() - S.pauseAt;
+      S.pauseAt = 0;
+    }
+    S.paused = false;
+    hideAll();
+    $('btnPause').style.display = '';
+  }
+  const quitToMenu = ()=>{
+    S.paused = false;
+    S.scene = 'menu';
+    hideAll();
+    show('scrMenu');
+    $('btnPause').style.display = 'none';
+  };
+
+  // ============ 按钮绑定 ============
+  const startClassic = ()=> startGame('classic');
+  const startCustom  = ()=> startGame('custom');
+
+  $('btnStart').onclick = startClassic;
+  $('btnAgain').onclick = ()=>{ S.mode === 'custom' ? startCustom() : startClassic(); };
+  $('btnMenu').onclick = ()=>{ S.scene='menu'; show('scrMenu'); };
+  const openHelp = ()=>{ show('scrHelp'); };
+  $('btnHelp').onclick = openHelp;
+  $('btnCloseHelp').onclick = ()=>{
+    hideAll();
+    if(S.scene==='play' || S.scene==='ready') return;
+    if(S.scene==='train') show('scrTrain');
+    else if(S.scene==='over') show('scrOver');
+    else show('scrMenu');
+  };
+
+  // ---- 排行榜已内嵌在首页，无需弹窗 ----
+
+  // ---- 换个玩家 ----
+  $('btnSwitch').onclick = ()=>{
+    nameInput.value = '';
+    activeName = '';
+    nameInput.classList.remove('need-name');
+    renderRank();
+    show('scrMenu');
+    nameInput.focus();
+  };
+
+  // ---- 昵称：输入即校验；中途改名自动作废本局（600ms 防抖） ----
+  let nameTimer = null;
+  nameInput.addEventListener('input', function(){
+    nameInput.classList.remove('need-name');
+    if(nameTimer){ clearTimeout(nameTimer); nameTimer = null; }
+    if(!activeName) return;
+    if(currentName() === activeName) return;
+    nameTimer = setTimeout(function(){
+      nameTimer = null;
+      activeName = '';
+      if(S.scene === 'play' || S.scene === 'ready'){
+        S.scene = 'menu';
+        S.paused = false;
+        hideAll();
+        show('scrMenu');
+        $('btnPause').style.display = 'none';
+      }
+    }, 600);
+  });
+
+  // ---- 自定义模式面板 ----
+  $('btnCustom').onclick = ()=>{ S.scene='menu'; show('scrCustom'); };
+  $('btnBackMenu').onclick = ()=>{ show('scrMenu'); };
+  $('rSize').oninput = function(){
+    CUSTOM.size = this.value / 100;
+    $('vSize').textContent = this.value + '%';
+  };
+  $('rDur').oninput = function(){
+    CUSTOM.duration = this.value / 10;
+    $('vDur').textContent = CUSTOM.duration.toFixed(1) + 's';
+  };
+  $('bGrid').onclick = ()=>setLayout('grid', '九宫格');
+  $('bLine').onclick = ()=>setLayout('line', '一字型');
+  $('bScatter').onclick = ()=>setLayout('scatter', '随机');
+
+  function setLayout(key, label){
+    CUSTOM.layout = key;
+    ['bLine','bGrid','bScatter'].forEach(id => $(id).classList.remove('on'));
+    $(key === 'line' ? 'bLine' : key === 'grid' ? 'bGrid' : 'bScatter').classList.add('on');
+    $('vScatter').textContent = label;
+  }
+  $('btnStartCustom').onclick = startCustom;
+
+  $('btnPause').onclick = pauseGame;
+  $('btnResume').onclick = resumeGame;
+  $('btnQuit').onclick = quitToMenu;
+
+  $('btnSound').onclick = function(){
+    Sound.on = !Sound.on;
+    this.textContent = Sound.on ? '♪ 开' : '♪ 关';
+    if(Sound.on) Sound.beep(760,0.08,'sine',0.05);
+  };
+
+  // 全部操作都可以用鼠标完成：不再注册任何键盘快捷键
+
+  // 训练画布初始化
+  clearPad();
+  $('btnPause').style.display = 'none';
+
+  // 排行榜初始化 + 云端轮询（每 3 秒拉一次，页面不可见时暂停，省流量）
+  renderRank();
+  loadRemoteRank();
+  function startPoll(){
+    if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+    pollTimer = setInterval(function(){
+      if(!document.hidden) loadRemoteRank();
+    }, 3000);
+  }
+  startPoll();
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) loadRemoteRank();   // 切回来立刻刷一次
+  });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
