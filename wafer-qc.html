@@ -23,6 +23,23 @@
     overflow:hidden;
   }
   #app{position:relative; width:min(96vw, 1100px); aspect-ratio:960/640;}
+
+  /* 移动端拦截 */
+  #mobileBlock{position:fixed; inset:0; z-index:9999; display:none;
+    flex-direction:column; align-items:center; justify-content:center;
+    padding:8%; text-align:center;
+    background:
+      radial-gradient(900px 600px at 50% 0%, #14313d 0%, transparent 65%),
+      #070c12;}
+  #mobileBlock.on{display:flex}
+  .mb-card{max-width:420px}
+  .mb-icon{font-size:44px; margin-bottom:10px}
+  #mobileBlock h2{margin:0 0 12px; font-size:22px; color:#dfeaf2; letter-spacing:.06em}
+  #mobileBlock p{margin:0; font-size:14px; line-height:1.9; color:#8fa4b4}
+  #mobileBlock p b{color:#3fe0c8}
+  .mb-hint{margin-top:18px !important; color:rgba(223,234,242,.4) !important; font-size:12px !important}
+  html.is-mobile #app{display:none}
+  html.is-mobile #mobileBlock{display:flex}
   canvas#cv{width:100%; height:100%; display:block; border-radius:18px;
     background:#060a10; box-shadow:0 32px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(63,224,200,.14) inset;}
   .overlay{
@@ -84,7 +101,12 @@
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
   .rank-board{width:100%; max-height:46vh; overflow-y:auto;
-    display:flex; flex-direction:column; gap:8px; padding:2px 2px 2px 0; margin:2px 0}
+    display:flex; flex-direction:column; gap:8px; padding:2px 6px 2px 0; margin:2px 0;
+    scrollbar-width:thin; scrollbar-color:rgba(223,234,242,.16) transparent}
+  .rank-board::-webkit-scrollbar{width:5px}
+  .rank-board::-webkit-scrollbar-track{background:transparent}
+  .rank-board::-webkit-scrollbar-thumb{background:rgba(223,234,242,.16); border-radius:3px}
+  .rank-board::-webkit-scrollbar-thumb:hover{background:rgba(223,234,242,.3)}
   .rank-card{background:rgba(255,255,255,.045); border-radius:12px; padding:9px 12px;
     text-align:left; box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;
     border-left:3px solid transparent}
@@ -144,8 +166,31 @@
   .help h3{color:var(--cyan); font-size:15px; margin:14px 0 4px}
   .help code{color:var(--amber); background:rgba(255,179,71,.1); padding:1px 6px; border-radius:5px}
 </style>
+<script>
+  // 首帧就判断设备，避免手机上闪一下游戏界面
+  (function(){
+    try{
+      var ua = navigator.userAgent || '';
+      var m = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+      var t = false;
+      try{ t = matchMedia('(pointer: coarse)').matches && matchMedia('(hover: none)').matches; }catch(e){}
+      if((m || t) && !/[?&]pc=1/.test(location.search)){
+        document.documentElement.className += ' is-mobile';
+      }
+    }catch(e){}
+  })();
+</script>
 </head>
 <body>
+<div id="mobileBlock">
+  <div class="mb-card">
+    <div class="mb-icon">🖥️</div>
+    <h2>请在电脑上打开</h2>
+    <p>《晶圆质检》是一个练习鼠标熟练度的游戏，<b>只支持电脑端鼠标操作</b>。<br />
+    手机 / 平板的触屏体验会严重影响准度，所以这里直接拦住了。</p>
+    <p class="mb-hint">把地址复制到电脑浏览器打开即可</p>
+  </div>
+</div>
 <div id="app">
   <canvas id="cv" width="960" height="640"></canvas>
 
@@ -154,7 +199,7 @@
     <button id="btnSound" class="ghost" title="音效开关">♪ 开</button>
     <button id="btnHelp" class="ghost" title="说明">? 说明</button>
   </div>
-  <div class="ver">v4.3</div>
+  <div class="ver">v4.5</div>
 
   <!-- 开始页 -->
   <div class="overlay on" id="scrMenu">
@@ -311,6 +356,25 @@
 <script>
 (function(){
   'use strict';
+
+  // ============ 移动端拦截：只允许电脑端鼠标操作 ============
+  const blockedOnMobile = (function(){
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+    let touchOnly = false;
+    try{
+      touchOnly = window.matchMedia('(pointer: coarse)').matches &&
+                  window.matchMedia('(hover: none)').matches;
+    }catch(e){}
+    const forced = /[?&]pc=1/.test(location.search);   // 手动放行：地址后加 ?pc=1
+    if(!((mobileUA || touchOnly) && !forced)) return false;
+    const el = document.getElementById('mobileBlock');
+    if(el) el.classList.add('on');
+    document.documentElement.style.overflow = 'hidden';
+    return true;
+  })();
+
+  if(blockedOnMobile) return;
 
   // ============ 基础 ============
   const cv = document.getElementById('cv');
